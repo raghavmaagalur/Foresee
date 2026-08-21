@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+
+# Working materials not part of the site (survey data, reference assets)
+*.xlsx
+*.mht
+*.csv
+Foresee Architecture.jpg
