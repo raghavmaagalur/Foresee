@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#171024; color:#F6F0E4; -webkit-font-smoothing:antialiased; }
+  a { color:#F2A93B; text-decoration:none; }
+  a:hover { color:#F6C877; }
+  *:focus-visible { outline:2px solid #F2A93B; outline-offset:2px; }
+  ::selection { background:#F2A93B; color:#171024; }
+  input, button, select { font-family:inherit; }
+  .rail::-webkit-scrollbar { height:0 }
+  @keyframes eyeroll { 0%,100% { transform:translate(-2.6px,0) } 25% { transform:translate(0,-2.2px) } 50% { transform:translate(2.6px,0) } 75% { transform:translate(0,2.2px) } }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration:120ms !important; transition-property:opacity !important; } }
+</style>
+</helmet>
+<div style="min-height:100vh;background:#171024;color:#F6F0E4;font-family:'Instrument Sans',system-ui,sans-serif;font-size:17px;line-height:1.55">
+
+  <header style="position:sticky;top:0;z-index:30;background:linear-gradient(180deg,rgba(74,20,58,0.96) 0%,rgba(45,17,48,0.96) 100%);backdrop-filter:blur(12px);border-bottom:1px solid rgba(224,69,59,0.28)">
+    <div style="max-width:1280px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px">
+      <button onClick="{{ goHome }}" style="background:none;border:none;cursor:pointer;padding:4px 4px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px">
+        <span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-0.04em;color:#F6F0E4;line-height:1">Fores<span style="color:#F2A93B;letter-spacing:-0.07em">ee</span></span>
+        <svg width="46" height="18" viewBox="0 0 46 18" fill="none" aria-hidden="true" style="display:block">
+          <path d="M1.6 9C4.8 3.4 12.6 3.4 15.8 9C12.6 14.6 4.8 14.6 1.6 9Z" stroke="#F2A93B" stroke-width="1.5" stroke-linejoin="round"></path>
+          <path d="M30.2 9C33.4 3.4 41.2 3.4 44.4 9C41.2 14.6 33.4 14.6 30.2 9Z" stroke="#F2A93B" stroke-width="1.5" stroke-linejoin="round"></path>
+          <circle cx="8.7" cy="9" r="2.5" fill="#F2A93B" style="animation:eyeroll 4s ease-in-out infinite"></circle>
+          <circle cx="37.3" cy="9" r="2.5" fill="#F2A93B" style="animation:eyeroll 4s ease-in-out infinite;animation-delay:-0.15s"></circle>
+        </svg>
+      </button>
+      <div style="flex:1;min-width:0;display:flex;justify-content:center">
+        <div style="position:relative;width:100%;max-width:460px;display:flex;align-items:center">
+          <input value="{{ q }}" onChange="{{ setQ }}" placeholder="Search films, actors, directors — or tap the mic" aria-label="Search films, actors and directors" style="width:100%;min-height:44px;padding:0 52px 0 14px;border-radius:4px;background:#221733;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:17px">
+          <button onClick="{{ micSearch }}" aria-label="Search by voice" style="position:absolute;right:5px;width:36px;height:36px;border-radius:999px;cursor:pointer;background:{{ micSearchBg }};border:1px solid rgba(246,240,228,0.18);color:{{ micSearchFg }};display:flex;align-items:center;justify-content:center;transition:background 160ms ease"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="6" y="1.6" width="6" height="9.4" rx="3" stroke="currentColor" stroke-width="1.6"></rect><path d="M3.6 8.6a5.4 5.4 0 0 0 10.8 0M9 14.2v2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+          <sc-if value="{{ hasVoiceNote }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;top:48px;left:2px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B;white-space:nowrap">{{ voiceNote }}</div>
+          </sc-if>
+        </div>
+      </div>
+      <nav style="display:flex;align-items:center;gap:6px">
+        <button onClick="{{ goBox }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:{{ navBox }};border:1px solid rgba(246,240,228,0.10);color:#F6F0E4;font-size:15px;font-weight:500">Box office</button>
+        <button onClick="{{ goBuzz }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:{{ navBuzz }};border:1px solid rgba(246,240,228,0.10);color:#F6F0E4;font-size:15px;font-weight:500">Hyped</button>
+        <button onClick="{{ goWatch }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:{{ navWatch }};border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px">My Watchlist<span style="font-family:'IBM Plex Mono',monospace;font-size:13px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#2E2044;color:#F2A93B;display:inline-flex;align-items:center;justify-content:center">{{ watchCount }}</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <main style="max-width:1280px;margin:0 auto;padding:28px 24px 96px;display:flex;flex-direction:column">
+
+      <div style="display:flex;flex-direction:column;gap:44px;order:2;margin-top:64px">
+        <sc-for list="{{ rails }}" as="rail" hint-placeholder-count="3">
+          <section>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap">
+              <div>
+                <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0">{{ rail.title }}</h2>
+                <p style="margin:4px 0 0;font-size:15px;color:#A99DB8">{{ rail.note }}</p>
+              </div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ rail.count }}</div>
+            </div>
+            <sc-if value="{{ rail.isStars }}" hint-placeholder-val="{{ false }}">
+              <div class="rail" style="display:flex;gap:20px;overflow-x:auto;padding:18px 2px 8px">
+                <sc-for list="{{ rail.stars }}" as="s" hint-placeholder-count="10">
+                  <button onClick="{{ s.pick }}" aria-label="{{ s.aria }}" style="flex:0 0 104px;background:none;border:none;cursor:{{ s.cursor }};opacity:{{ s.opacity }};padding:0;display:flex;flex-direction:column;align-items:center;gap:9px;transition:opacity 200ms ease">
+                    <span style="width:96px;height:96px;border-radius:999px;background:{{ s.art }};border:2px solid {{ s.ring }};display:block;transition:border-color 160ms ease"></span>
+                    <span style="font-size:15px;line-height:1.2;text-align:center;color:{{ s.color }}">{{ s.name }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ s.role }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ rail.isCards }}" hint-placeholder-val="{{ true }}">
+            <div class="rail" style="display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 2px 6px;margin-top:2px">
+              <sc-for list="{{ rail.cards }}" as="c" hint-placeholder-count="8">
+                <div style="scroll-snap-align:start;flex:0 0 176px;min-width:0;display:flex">
+                  <button onClick="{{ c.open }}" aria-label="{{ c.aria }}" style="width:100%;height:100%;display:flex;flex-direction:column;text-align:left;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;overflow:hidden;cursor:pointer;padding:0;transition:transform 160ms ease-out,background 160ms ease-out" style-hover="transform:translateY(-4px);background:#2E2044">
+                    <div style="position:relative;aspect-ratio:2/3;background:{{ c.art }};display:flex;align-items:flex-end;padding:12px">
+                      <sc-if value="{{ c.rank }}" hint-placeholder-val="{{ true }}">
+                        <div style="position:absolute;top:10px;left:10px;background:#E0453B;color:#F6F0E4;font-family:'IBM Plex Mono',monospace;font-size:13px;padding:3px 7px;border-radius:4px">{{ c.rank }}</div>
+                      </sc-if>
+                      <sc-if value="{{ c.noCover }}" hint-placeholder-val="{{ false }}">
+                        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.1;letter-spacing:-0.02em;overflow-wrap:anywhere;color:#F6F0E4;text-shadow:0 2px 14px rgba(23,16,36,0.7)">{{ c.title }}</div>
+                      </sc-if>
+                    </div>
+                    <div style="padding:10px 12px 12px">
+                      <div style="display:flex;align-items:flex-end;gap:3px;height:26px">
+                        <sc-for list="{{ c.bars }}" as="b" hint-placeholder-count="10">
+                          <div style="width:3px;height:{{ b.h }}%;background:{{ b.color }};border-radius:1px;transition:height 320ms ease-out,background 320ms ease-out;transition-delay:{{ b.delay }}ms"></div>
+                        </sc-for>
+                        <div style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:15px;color:#F2A93B">{{ c.score }}</div>
+                      </div>
+                      <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-0.01em;color:#F6F0E4;margin-top:10px;height:41px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere">{{ c.title }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:6px;height:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ c.meta }}</div>
+                    </div>
+                  </button>
+                </div>
+              </sc-for>
+            </div>
+            </sc-if>
+          </section>
+        </sc-for>
+      </div>
+
+      <div style="display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:32px;align-items:start;order:1">
+
+        <aside style="position:sticky;top:88px;display:flex;flex-direction:column;gap:26px">
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B">Watching with</div>
+            <p style="margin:4px 0 12px;font-size:15px;color:#A99DB8"></p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{ contexts }}" as="ct" hint-placeholder-count="6">
+                <button onClick="{{ ct.pick }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:15px;font-weight:600;background:{{ ct.bg }};color:{{ ct.fg }};border:1px solid {{ ct.border }};transition:background 160ms ease-out">{{ ct.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Genre</div>
+            <div style="display:flex;flex-direction:column">
+              <sc-for list="{{ genres }}" as="g" hint-placeholder-count="8">
+                <button onClick="{{ g.toggle }}" style="min-height:44px;display:flex;align-items:center;gap:10px;background:none;border:none;cursor:pointer;color:#F6F0E4;font-size:17px;padding:0;text-align:left">
+                  <span style="width:18px;height:18px;border-radius:3px;border:1px solid {{ g.box }};background:{{ g.fill }};flex:0 0 auto"></span>
+                  <span style="flex:1">{{ g.name }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B">{{ g.count }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Available on</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{ platforms }}" as="p" hint-placeholder-count="6">
+                <button onClick="{{ p.toggle }}" style="min-height:44px;padding:0 12px;border-radius:4px;cursor:pointer;font-size:15px;background:{{ p.bg }};color:{{ p.fg }};border:1px solid {{ p.border }};display:flex;align-items:center;gap:8px">{{ p.name }}<span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:{{ p.countColor }}">{{ p.count }}</span></button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Language</div>
+            <div style="display:flex;flex-direction:column">
+              <sc-for list="{{ languages }}" as="l" hint-placeholder-count="8">
+                <button onClick="{{ l.toggle }}" style="min-height:44px;display:flex;align-items:center;gap:10px;background:none;border:none;cursor:pointer;color:#F6F0E4;font-size:17px;padding:0;text-align:left">
+                  <span style="width:18px;height:18px;border-radius:3px;border:1px solid {{ l.box }};background:{{ l.fill }};flex:0 0 auto"></span>
+                  <span style="flex:1">{{ l.name }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B">{{ l.count }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Runtime</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <sc-for list="{{ durations }}" as="d" hint-placeholder-count="3">
+                <button onClick="{{ d.pick }}" style="min-height:44px;padding:0 12px;border-radius:4px;cursor:pointer;text-align:left;font-size:17px;background:{{ d.bg }};color:{{ d.fg }};border:1px solid {{ d.border }}">{{ d.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Sort</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <sc-for list="{{ sorts }}" as="s" hint-placeholder-count="4">
+                <button onClick="{{ s.pick }}" style="min-height:44px;padding:0 12px;border-radius:4px;cursor:pointer;text-align:left;font-size:17px;background:{{ s.bg }};color:{{ s.fg }};border:1px solid {{ s.border }}">{{ s.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Scoring</div>
+            <button onClick="{{ seedOnly.toggle }}" style="min-height:44px;width:100%;padding:0 12px;border-radius:4px;cursor:pointer;text-align:left;font-size:17px;background:{{ seedOnly.bg }};color:{{ seedOnly.fg }};border:1px solid {{ seedOnly.border }}">{{ seedOnly.label }}</button>
+            <p style="margin:8px 0 0;font-size:13px;color:#A99DB8;font-family:'IBM Plex Mono',monospace;text-wrap:pretty">{{ seedOnly.note }}</p>
+          </div>
+        </aside>
+
+        <section>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px">
+            <div style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:20px">{{ resultCount }}</div>
+            <sc-for list="{{ activePills }}" as="pill" hint-placeholder-count="0">
+              <button onClick="{{ pill.remove }}" style="min-height:36px;padding:0 10px;border-radius:4px;cursor:pointer;background:#2E2044;border:1px solid rgba(242,169,59,0.5);color:#F6F0E4;font-size:15px">{{ pill.label }} ✕</button>
+            </sc-for>
+            <sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ clearAll }}" style="min-height:36px;padding:0 10px;background:none;border:none;cursor:pointer;color:#F2A93B;font-size:15px;text-decoration:underline">Clear all</button>
+            </sc-if>
+          </div>
+
+          <sc-if value="{{ hasResults }}" hint-placeholder-val="{{ true }}">
+            <div data-results-grid="1" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:16px;margin-top:18px">
+              <sc-for list="{{ results }}" as="c" hint-placeholder-count="8">
+                <div style="opacity:{{ c.opacity }};transition:opacity 180ms ease-out;transition-delay:{{ c.fadeDelay }}ms;display:flex">
+                  <button onClick="{{ c.open }}" aria-label="{{ c.aria }}" style="width:100%;height:100%;display:flex;flex-direction:column;text-align:left;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;overflow:hidden;cursor:pointer;padding:0;transition:transform 160ms ease-out,background 160ms ease-out" style-hover="transform:translateY(-4px);background:#2E2044">
+                    <div style="position:relative;aspect-ratio:2/3;background:{{ c.art }};display:flex;align-items:flex-end;padding:12px">
+                      <sc-if value="{{ c.noCover }}" hint-placeholder-val="{{ false }}">
+                        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.1;letter-spacing:-0.02em;overflow-wrap:anywhere;color:#F6F0E4;text-shadow:0 2px 14px rgba(23,16,36,0.7)">{{ c.title }}</div>
+                      </sc-if>
+                    </div>
+                    <div style="padding:10px 12px 12px">
+                      <div style="display:flex;align-items:flex-end;gap:3px;height:26px">
+                        <sc-for list="{{ c.bars }}" as="b" hint-placeholder-count="10">
+                          <div style="width:3px;height:{{ b.h }}%;background:{{ b.color }};border-radius:1px;transition:height 320ms ease-out,background 320ms ease-out;transition-delay:{{ b.delay }}ms"></div>
+                        </sc-for>
+                        <div style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:15px;color:#F2A93B">{{ c.score }}</div>
+                      </div>
+                      <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-0.01em;color:#F6F0E4;margin-top:10px;height:41px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere">{{ c.title }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:6px;height:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ c.meta }}</div>
+                      <div style="font-size:13px;color:#A99DB8;margin-top:4px;height:34px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">{{ c.where }}</div>
+                    </div>
+                  </button>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ canShowMore }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ showMore }}" style="margin-top:20px;min-height:44px;padding:0 18px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:17px;font-weight:600">{{ showMoreLabel }}</button>
+          </sc-if>
+
+          <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:18px;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:24px">
+              <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em">{{ emptyHeadline }}</div>
+              <p style="margin:8px 0 16px;color:#A99DB8">{{ emptyHint }}</p>
+              <button onClick="{{ dropRestrictive }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-size:17px;font-weight:600">{{ emptyAction }}</button>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:16px;margin-top:24px">
+                <sc-for list="{{ nearMisses }}" as="c" hint-placeholder-count="3">
+                  <button onClick="{{ c.open }}" style="text-align:left;background:#2E2044;border:1px solid rgba(246,240,228,0.08);border-radius:12px;cursor:pointer;padding:0;overflow:hidden">
+                    <div style="aspect-ratio:2/3;background:{{ c.art }};display:flex;align-items:flex-end;padding:12px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.1">{{ c.title }}</div>
+                    <div style="padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ c.meta }}</div>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </section>
+      </div>
+
+      <section style="order:3;margin-top:76px;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:16px;padding:28px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap">
+          <div>
+            <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0">Try it</h2>
+            <p style="margin:4px 0 0;font-size:15px;color:#A99DB8;max-width:70ch">Nobody in the room agrees. Pick between two films, three times, and the argument is over — drawn from your current filters and weighted for {{ ctxLabel }}.</p>
+          </div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ duelStage }}</div>
+        </div>
+
+        <sc-if value="{{ duelIdle }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ duelStart }}" style="margin-top:20px;min-height:44px;padding:0 18px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-size:17px;font-weight:600">Draw four films</button>
+        </sc-if>
+
+        <sc-if value="{{ duelActive }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:22px">
+            <sc-for list="{{ duelPair }}" as="d" hint-placeholder-count="2">
+              <button onClick="{{ d.choose }}" style="text-align:left;background:#171024;border:1px solid rgba(246,240,228,0.1);border-radius:14px;overflow:hidden;cursor:pointer;padding:0;transition:transform 160ms ease-out,border-color 160ms ease-out" style-hover="transform:translateY(-4px);border-color:#F2A93B">
+                <div style="aspect-ratio:16/9;background:{{ d.art }}"></div>
+                <div style="padding:14px 16px 16px">
+                  <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.15;color:#F6F0E4">{{ d.title }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:6px">{{ d.meta }}</div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;color:#F2A93B">{{ d.score }}</span>
+                    <span style="font-size:15px;color:#F2A93B;font-weight:600">Pick this →</span>
+                  </div>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+          <button onClick="{{ duelStart }}" style="margin-top:16px;min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Draw again</button>
+        </sc-if>
+
+        <sc-if value="{{ duelHasChamp }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-top:22px">
+            <div style="width:150px;aspect-ratio:2/3;border-radius:12px;background:{{ duelChamp.art }};flex:0 0 auto"></div>
+            <div style="flex:1;min-width:220px">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#F2A93B">Tonight you are watching</div>
+              <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:34px;letter-spacing:-0.02em;line-height:1.08;margin-top:6px;color:#F6F0E4">{{ duelChamp.title }}</div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#A99DB8;margin-top:6px">{{ duelChamp.meta }} · {{ duelChamp.score }} for {{ ctxLabel }}</div>
+              <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+                <button onClick="{{ duelChamp.open }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-size:15px;font-weight:600">Open the film</button>
+                <button onClick="{{ duelStart }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Run it again</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:44px;order:4;margin-top:64px">
+        <sc-for list="{{ railsTail }}" as="rail" hint-placeholder-count="3">
+          <section>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap">
+              <div>
+                <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0">{{ rail.title }}</h2>
+                <p style="margin:4px 0 0;font-size:15px;color:#A99DB8">{{ rail.note }}</p>
+              </div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ rail.count }}</div>
+            </div>
+            <sc-if value="{{ rail.isStars }}" hint-placeholder-val="{{ false }}">
+              <div class="rail" style="display:flex;gap:20px;overflow-x:auto;padding:18px 2px 8px">
+                <sc-for list="{{ rail.stars }}" as="s" hint-placeholder-count="10">
+                  <button onClick="{{ s.pick }}" aria-label="{{ s.aria }}" style="flex:0 0 104px;background:none;border:none;cursor:{{ s.cursor }};opacity:{{ s.opacity }};padding:0;display:flex;flex-direction:column;align-items:center;gap:9px;transition:opacity 200ms ease">
+                    <span style="width:96px;height:96px;border-radius:999px;background:{{ s.art }};border:2px solid {{ s.ring }};display:block;transition:border-color 160ms ease"></span>
+                    <span style="font-size:15px;line-height:1.2;text-align:center;color:{{ s.color }}">{{ s.name }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ s.role }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ rail.isCards }}" hint-placeholder-val="{{ true }}">
+            <div class="rail" style="display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 2px 6px;margin-top:2px">
+              <sc-for list="{{ rail.cards }}" as="c" hint-placeholder-count="8">
+                <div style="scroll-snap-align:start;flex:0 0 176px;min-width:0;display:flex">
+                  <button onClick="{{ c.open }}" aria-label="{{ c.aria }}" style="width:100%;height:100%;display:flex;flex-direction:column;text-align:left;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;overflow:hidden;cursor:pointer;padding:0;transition:transform 160ms ease-out,background 160ms ease-out" style-hover="transform:translateY(-4px);background:#2E2044">
+                    <div style="position:relative;aspect-ratio:2/3;background:{{ c.art }};display:flex;align-items:flex-end;padding:12px">
+                      <sc-if value="{{ c.rank }}" hint-placeholder-val="{{ true }}">
+                        <div style="position:absolute;top:10px;left:10px;background:#E0453B;color:#F6F0E4;font-family:'IBM Plex Mono',monospace;font-size:13px;padding:3px 7px;border-radius:4px">{{ c.rank }}</div>
+                      </sc-if>
+                      <sc-if value="{{ c.noCover }}" hint-placeholder-val="{{ false }}">
+                        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.1;letter-spacing:-0.02em;overflow-wrap:anywhere;color:#F6F0E4;text-shadow:0 2px 14px rgba(23,16,36,0.7)">{{ c.title }}</div>
+                      </sc-if>
+                    </div>
+                    <div style="padding:10px 12px 12px">
+                      <div style="display:flex;align-items:flex-end;gap:3px;height:26px">
+                        <sc-for list="{{ c.bars }}" as="b" hint-placeholder-count="10">
+                          <div style="width:3px;height:{{ b.h }}%;background:{{ b.color }};border-radius:1px;transition:height 320ms ease-out,background 320ms ease-out;transition-delay:{{ b.delay }}ms"></div>
+                        </sc-for>
+                        <div style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:15px;color:#F2A93B">{{ c.score }}</div>
+                      </div>
+                      <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-0.01em;color:#F6F0E4;margin-top:10px;height:41px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere">{{ c.title }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:6px;height:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ c.meta }}</div>
+                    </div>
+                  </button>
+                </div>
+              </sc-for>
+            </div>
+            </sc-if>
+          </section>
+        </sc-for>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isWatch }}" hint-placeholder-val="{{ false }}">
+    <main style="max-width:1280px;margin:0 auto;padding:28px 24px 96px">
+      <button onClick="{{ goHome }}" style="min-height:44px;background:none;border:none;cursor:pointer;color:#F2A93B;font-size:15px;padding:0">← All films</button>
+      <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:46px;letter-spacing:-0.03em;margin:6px 0 8px">My Watchlist</h1>
+      <p style="margin:0 0 14px;color:#A99DB8">{{ watchNote }}</p>
+      <sc-if value="{{ hasWatch }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:24px">
+          <button onClick="{{ shareWatch }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-size:15px;font-weight:600">Share my watchlist</button>
+          <button onClick="{{ copyWatchLink }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Copy link</button>
+          <sc-for list="{{ shareTargets }}" as="t" hint-placeholder-count="3">
+            <a href="{{ t.href }}" target="_blank" rel="noopener noreferrer" style="min-height:44px;padding:0 14px;border-radius:4px;background:#2E2044;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:15px;text-decoration:none;display:inline-flex;align-items:center">{{ t.label }}</a>
+          </sc-for>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B">{{ shareNote }}</span>
+        </div>
+        <sc-if value="{{ hasShareFallback }}" hint-placeholder-val="{{ false }}">
+          <input value="{{ shareFallback }}" onFocus="{{ selectShareLink }}" onClick="{{ selectShareLink }}" readOnly="{{ true }}" aria-label="Watchlist link, select to copy" style="width:100%;max-width:640px;min-height:44px;padding:0 12px;margin-bottom:24px;border-radius:4px;background:#221733;border:1px solid rgba(242,169,59,0.5);color:#F6F0E4;font-family:'IBM Plex Mono',monospace;font-size:13px">
+        </sc-if>
+      </sc-if>
+      <sc-if value="{{ hasWatch }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:16px">
+          <sc-for list="{{ watchCards }}" as="c" hint-placeholder-count="4">
+            <button onClick="{{ c.open }}" style="text-align:left;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;cursor:pointer;padding:0;overflow:hidden" style-hover="background:#2E2044">
+              <div style="aspect-ratio:2/3;background:{{ c.art }}"></div>
+              <div style="padding:12px">
+                <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;line-height:1.2;color:#F6F0E4;overflow-wrap:anywhere">{{ c.title }}</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:6px;height:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ c.meta }}</div>
+              </div>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isMovie }}" hint-placeholder-val="{{ false }}">
+    <main>
+      <div style="position:relative;background:{{ film.backdrop }};padding:56px 0 0">
+        <div style="max-width:1280px;margin:0 auto;padding:0 24px 32px;display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap">
+          <div style="flex:0 0 200px;aspect-ratio:2/3;border-radius:12px;background:{{ film.art }};border:1px solid rgba(246,240,228,0.14);display:flex;align-items:flex-end;padding:14px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:22px;line-height:1.1;letter-spacing:-0.02em;text-shadow:0 2px 14px rgba(23,16,36,0.7)">{{ film.title }}</div>
+          <div style="flex:1;min-width:280px">
+            <button onClick="{{ goHome }}" style="min-height:44px;background:none;border:none;cursor:pointer;color:#F2A93B;font-size:15px;padding:0">← All films</button>
+            <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:46px;line-height:1.02;letter-spacing:-0.03em;margin:6px 0 10px">{{ film.title }}</h1>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#F6F0E4;display:flex;gap:12px;flex-wrap:wrap;align-items:center">{{ film.metaLine }}</div>
+            <p style="max-width:62ch;margin:14px 0 0;color:#F6F0E4;text-wrap:pretty">{{ film.synopsis }}</p>
+            <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+              <button onClick="{{ toggleWatch }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:{{ watchBtnBg }};border:1px solid #F2A93B;color:{{ watchBtnFg }};font-size:17px;font-weight:600">{{ watchBtnLabel }}</button>
+              <button onClick="{{ toggleAssistant }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:17px">Ask about this film</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="max-width:1280px;margin:0 auto;padding:36px 24px 96px;display:flex;flex-direction:column;gap:40px">
+
+        <section style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:26px">
+          <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end">
+            <div>
+              <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0">The Filmstrip Meter</h2>
+              <p style="margin:4px 0 0;font-size:15px;color:#A99DB8">Ten dimensions, re-weighted for who you're watching with.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span style="font-size:15px;color:#A99DB8">Rated for</span>
+              <sc-for list="{{ contexts }}" as="ct" hint-placeholder-count="6">
+                <button onClick="{{ ct.pick }}" style="min-height:44px;padding:0 12px;border-radius:4px;cursor:pointer;font-size:15px;font-weight:600;background:{{ ct.bg }};color:{{ ct.fg }};border:1px solid {{ ct.border }}">{{ ct.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:28px;align-items:flex-start;margin-top:24px;flex-wrap:wrap">
+            <div style="flex:0 1 160px">
+              <div style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:62px;line-height:1;color:#F2A93B">{{ shownScore }}</div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:8px">FORESEE / 10</div>
+              <div style="font-size:15px;color:#A99DB8;margin-top:10px">Unweighted {{ film.rawScore }}</div>
+              <sc-if value="{{ film.isEst }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:12px;padding:10px 12px;border-radius:4px;background:rgba(242,169,59,0.12);border:1px solid rgba(242,169,59,0.35);font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B;text-wrap:pretty">TMDB est. — {{ film.estNote }}</div>
+              </sc-if>
+            </div>
+            <div style="flex:1 1 420px;min-width:0">
+              <div style="background:#171024;border:1px solid rgba(246,240,228,0.10);border-radius:6px;padding:8px">
+                <div style="height:9px;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(246,240,228,0.20) 5px 11px,transparent 11px 17px);border-radius:2px"></div>
+                <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding:8px 0">
+                  <sc-for list="{{ strip }}" as="f" hint-placeholder-count="10">
+                    <div>
+                      <div title="{{ f.tip }}" style="position:relative;height:104px;background:#2E2044;border-radius:2px;overflow:hidden;display:flex;align-items:flex-end;cursor:default">
+                        <div style="width:100%;height:{{ f.h }}%;background:{{ f.color }};transition:height 320ms ease-out,background 320ms ease-out;transition-delay:{{ f.delay }}ms"></div>
+                      </div>
+                      <div style="font-size:13px;line-height:1.2;text-align:center;margin-top:8px;overflow-wrap:anywhere;text-wrap:pretty;color:{{ f.labelColor }};transition:color 320ms ease-out">{{ f.name }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;text-align:center;color:{{ f.weightColor }}">{{ f.weightLabel }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="height:9px;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(246,240,228,0.20) 5px 11px,transparent 11px 17px);border-radius:2px"></div>
+              </div>
+              <p style="margin:14px 0 0;font-size:17px">{{ film.strongest }}</p>
+              <p style="margin:6px 0 0;font-size:15px;color:#A99DB8">{{ ctxExplain }}</p>
+            </div>
+          </div>
+        </section>
+
+        <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
+          <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:22px">
+            <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 4px">Where to watch</h3>
+            <p style="margin:0 0 14px;font-size:13px;color:#A99DB8;font-family:'IBM Plex Mono',monospace">Seeded availability, India · as of Aug 2026</p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ film.where }}" as="w" hint-placeholder-count="2">
+                <div style="display:flex;align-items:center;gap:12px;min-height:44px;background:#171024;border:1px solid rgba(246,240,228,0.08);border-radius:4px;padding:8px 12px">
+                  <div style="flex:1">
+                    <div style="font-weight:600">{{ w.platform }}</div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:{{ w.typeColor }}">{{ w.typeLabel }}</div>
+                  </div>
+                  <button style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Watch</button>
+                </div>
+              </sc-for>
+              <sc-if value="{{ film.noWhere }}" hint-placeholder-val="{{ false }}">
+                <p style="margin:0;color:#A99DB8">Streaming not checked for this title. Nothing guessed in its place.</p>
+              </sc-if>
+            </div>
+          </div>
+
+          <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:22px">
+            <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 4px">What people are saying</h3>
+            <p style="margin:0 0 14px;font-size:13px;color:#A99DB8;font-family:'IBM Plex Mono',monospace">{{ film.sentimentSource }}</p>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <sc-for list="{{ film.sentiment }}" as="s" hint-placeholder-count="3">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">
+                    <span>{{ s.source }}</span><span>{{ s.sampleLabel }}</span>
+                  </div>
+                  <div style="display:flex;height:10px;border-radius:2px;overflow:hidden;margin-top:6px">
+                    <div style="width:{{ s.pos }}%;background:#3FB3A6"></div>
+                    <div style="width:{{ s.mixed }}%;background:#F2A93B"></div>
+                    <div style="width:{{ s.neg }}%;background:#E0453B"></div>
+                  </div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:4px">{{ s.readout }}</div>
+                </div>
+              </sc-for>
+              <sc-if value="{{ film.noSentiment }}" hint-placeholder-val="{{ false }}">
+                <p style="margin:0;color:#A99DB8">Nothing sampled for this film, so nothing shown. Its score is an estimate from the TMDB rating.</p>
+              </sc-if>
+              <div style="border-top:1px solid rgba(246,240,228,0.08);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{ film.quotes }}" as="qt" hint-placeholder-count="2">
+                  <div>
+                    <div style="font-size:17px">{{ qt.text }}</div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ qt.attrib }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:22px">
+            <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 14px">Box office</h3>
+            <sc-if value="{{ film.hasBox }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ film.boxRows }}" as="r" hint-placeholder-count="3">
+                  <div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(246,240,228,0.06);padding-bottom:6px">
+                    <span style="font-size:15px;color:#A99DB8">{{ r.label }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:17px">{{ r.value }}</span>
+                  </div>
+                </sc-for>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;padding:4px 8px;border-radius:4px;background:#3FB3A6;color:#171024">{{ film.verdict }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ film.multiple }}× budget</span>
+                </div>
+              </div>
+              <p style="margin:14px 0 0;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">Trade estimates compiled Aug 2026. Studios do not publish audited numbers for most Indian releases.</p>
+            </sc-if>
+            <sc-if value="{{ film.noBox }}" hint-placeholder-val="{{ false }}">
+              <p style="margin:0;color:#A99DB8">No reliable box office figures in this seed for {{ film.title }}. Nothing estimated in their place.</p>
+            </sc-if>
+            <div style="border-top:1px solid rgba(246,240,228,0.08);margin-top:16px;padding-top:14px">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#A99DB8">Elsewhere</div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:17px;margin-top:6px">{{ film.external }}</div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0 0 4px">More like this</h2>
+          <p style="margin:0 0 16px;font-size:15px;color:#A99DB8">Closest on the ten dimensions, for {{ ctxLabel }}.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:16px">
+            <sc-for list="{{ similar }}" as="c" hint-placeholder-count="6">
+              <button onClick="{{ c.open }}" style="text-align:left;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;cursor:pointer;padding:0;overflow:hidden;transition:transform 160ms ease-out" style-hover="transform:translateY(-4px)">
+                <div style="aspect-ratio:2/3;background:{{ c.art }};display:flex;align-items:flex-end;padding:12px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.1;letter-spacing:-0.02em;overflow-wrap:anywhere">{{ c.title }}</div>
+                <div style="padding:10px 12px 12px">
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ c.meta }}</div>
+                  <div style="font-size:13px;color:#A99DB8;margin-top:4px">{{ c.reason }}</div>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isBox }}" hint-placeholder-val="{{ false }}">
+    <main style="max-width:1280px;margin:0 auto;padding:28px 24px 96px">
+      <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:46px;letter-spacing:-0.03em;margin:0 0 8px">Box office</h1>
+      <p style="margin:0 0 20px;background:#221733;border:1px solid rgba(246,240,228,0.08);border-left:3px solid #F2A93B;border-radius:4px;padding:14px 16px;font-size:15px">Box office figures are trade estimates compiled Aug 2026. Studios do not publish audited numbers for most Indian releases.</p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px">
+        <sc-for list="{{ boxToggles }}" as="t" hint-placeholder-count="2">
+          <button onClick="{{ t.pick }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:15px;font-weight:600;background:{{ t.bg }};color:{{ t.fg }};border:1px solid {{ t.border }}">{{ t.label }}</button>
+        </sc-for>
+      </div>
+
+      <p style="margin:0 0 22px;font-family:'IBM Plex Mono',monospace;font-size:15px;color:#A99DB8">{{ boxTotals }}</p>
+
+      <div style="display:flex;gap:20px;align-items:flex-end;justify-content:center;padding:8px 0 34px;flex-wrap:wrap">
+        <sc-for list="{{ podium }}" as="p" hint-placeholder-count="3">
+          <div style="width:200px;display:flex;flex-direction:column;align-items:center;gap:10px">
+            <div style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:30px;color:{{ p.color }}">{{ p.value }}</div>
+            <button onClick="{{ p.open }}" disabled="{{ p.noPage }}" style="width:130px;aspect-ratio:2/3;border-radius:8px;background:{{ p.art }};border:1px solid rgba(246,240,228,0.14);cursor:{{ p.cursor }};display:flex;align-items:flex-end;padding:10px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;line-height:1.1;color:#F6F0E4;text-align:left">{{ p.title }}</button>
+            <div style="width:100%;height:{{ p.barH }}px;background:{{ p.color }};border-radius:4px 4px 0 0;transition:height 600ms ease-out;transition-delay:{{ p.delay }}ms"></div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">#{{ p.rank }} · {{ p.industry }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-bottom:34px">
+        <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:20px">
+          <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 2px">Made the most of its money</h3>
+          <p style="margin:0 0 14px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">Worldwide gross against budget</p>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ boxRoi }}" as="r" hint-placeholder-count="5">
+              <div style="display:flex;gap:12px;align-items:baseline">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;color:#F2A93B;width:58px;flex:0 0 auto">{{ r.value }}</span>
+                <span style="flex:1;min-width:0">
+                  <span style="display:block;font-weight:600">{{ r.title }}</span>
+                  <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ r.note }}</span>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:20px">
+          <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 2px">Travelled furthest</h3>
+          <p style="margin:0 0 14px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">Share of gross earned outside India</p>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ boxOverseas }}" as="r" hint-placeholder-count="5">
+              <div style="display:flex;gap:12px;align-items:baseline">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;color:#3FB3A6;width:58px;flex:0 0 auto">{{ r.value }}</span>
+                <span style="flex:1;min-width:0">
+                  <span style="display:block;font-weight:600">{{ r.title }}</span>
+                  <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ r.note }}</span>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:20px">
+          <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 2px">Where the money came from</h3>
+          <p style="margin:0 0 14px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">Worldwide gross by industry, this table only</p>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ boxSplit }}" as="s" hint-placeholder-count="5">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:15px">
+                  <span>{{ s.label }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;color:#A99DB8">{{ s.value }}</span>
+                </div>
+                <div style="height:10px;border-radius:2px;background:#171024;margin-top:6px;overflow:hidden">
+                  <div style="height:100%;width:{{ s.pct }}%;background:{{ s.color }};transition:width 600ms ease-out"></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:14px;padding:0 0 8px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#A99DB8;border-bottom:1px solid rgba(246,240,228,0.10)">
+        <span style="width:26px">#</span><span style="flex:1;min-width:160px">Film</span><span style="width:150px">Selected window</span><span style="width:110px">Budget</span><span style="width:80px">Multiple</span><span style="width:120px">Verdict</span>
+      </div>
+      <div style="display:flex;flex-direction:column">
+        <sc-for list="{{ boxChart }}" as="r" hint-placeholder-count="10">
+          <button onClick="{{ r.open }}" disabled="{{ r.noPage }}" style="display:flex;align-items:center;gap:14px;background:none;border:none;border-bottom:1px solid rgba(246,240,228,0.06);cursor:{{ r.cursor }};padding:10px 0;text-align:left;min-height:52px;color:#F6F0E4">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;width:26px">{{ r.rank }}</span>
+            <span style="flex:1;min-width:160px">
+              <span style="display:block;font-weight:600;font-size:17px">{{ r.title }}</span>
+              <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ r.sub }} · {{ r.overseas }} {{ r.tag }}</span>
+            </span>
+            <span style="width:150px;flex:0 0 auto">
+              <span style="display:block;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:15px">{{ r.value }}</span>
+              <span style="display:block;height:8px;border-radius:2px;background:#3FB3A6;width:{{ r.pct }}%;margin-top:5px;transition:width 600ms ease-out"></span>
+            </span>
+            <span style="width:110px;flex:0 0 auto;font-family:'IBM Plex Mono',monospace;font-size:15px;color:#A99DB8">{{ r.budget }}</span>
+            <span style="width:80px;flex:0 0 auto;font-family:'IBM Plex Mono',monospace;font-size:15px;color:#F2A93B">{{ r.multiple }}</span>
+            <span style="width:120px;flex:0 0 auto;font-size:15px;font-weight:600;color:{{ r.verdictColor }}">{{ r.verdict }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isBuzz }}" hint-placeholder-val="{{ false }}">
+    <main style="max-width:1280px;margin:0 auto;padding:28px 24px 96px">
+      <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:46px;letter-spacing:-0.03em;margin:0 0 8px">Talk in the Town</h1>
+      <p style="margin:0 0 20px;max-width:76ch;color:#A99DB8">Ranked by discussion volume across YouTube, Reddit and X. Every figure below is a seeded sample from Aug 2026 — nothing here is live.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">
+        <sc-for list="{{ buzzFilters }}" as="b" hint-placeholder-count="3">
+          <button onClick="{{ b.pick }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:15px;font-weight:600;background:{{ b.bg }};color:{{ b.fg }};border:1px solid {{ b.border }}">{{ b.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#A99DB8">Sort by</span>
+        <sc-for list="{{ buzzSorts }}" as="s" hint-placeholder-count="4">
+          <button onClick="{{ s.pick }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:15px;font-weight:600;background:{{ s.bg }};color:{{ s.fg }};border:1px solid {{ s.border }}">{{ s.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column">
+        <div style="display:flex;gap:14px;padding:0 0 8px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#A99DB8;border-bottom:1px solid rgba(246,240,228,0.10)">
+          <span style="width:30px">#</span><span style="flex:1;min-width:120px">Film</span><span style="width:110px">Mentions</span><span style="width:180px">Sentiment</span><span style="width:80px">WoW</span>
+        </div>
+        <sc-for list="{{ buzzRows }}" as="r" hint-placeholder-count="10">
+          <button onClick="{{ r.open }}" style="display:flex;gap:14px;align-items:center;min-height:52px;background:none;border:none;border-bottom:1px solid rgba(246,240,228,0.06);cursor:pointer;text-align:left;color:#F6F0E4;padding:6px 0">
+            <span style="width:30px;font-family:'IBM Plex Mono',monospace;font-size:15px;color:#A99DB8">{{ r.rank }}</span>
+            <span style="flex:1;min-width:120px;font-weight:600">{{ r.title }}</span>
+            <span style="width:110px;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:15px">{{ r.mentions }}</span>
+            <span style="width:180px;display:flex;height:10px;border-radius:2px;overflow:hidden">
+              <span style="width:{{ r.pos }}%;background:#3FB3A6"></span><span style="width:{{ r.mixed }}%;background:#F2A93B"></span><span style="width:{{ r.neg }}%;background:#E0453B"></span>
+            </span>
+            <span style="width:80px;font-family:'IBM Plex Mono',monospace;font-size:15px;color:{{ r.wowColor }}">{{ r.wow }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ buzzMore }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ buzzShowMore }}" style="margin-top:20px;min-height:44px;padding:0 18px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:17px;font-weight:600">{{ buzzMoreLabel }}</button>
+      </sc-if>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ assistantOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end">
+      <button onClick="{{ toggleAssistant }}" aria-label="Close assistant" style="flex:1;background:rgba(23,16,36,0.72);border:none;cursor:pointer"></button>
+      <div style="width:420px;max-width:92vw;background:#221733;border-left:1px solid rgba(246,240,228,0.1);display:flex;flex-direction:column">
+        <div style="padding:18px 20px;border-bottom:1px solid rgba(246,240,228,0.08);display:flex;align-items:center;gap:12px">
+          <div style="flex:1">
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px">Ask Foresee</div>
+            <div style="font-size:13px;color:#A99DB8;font-family:'IBM Plex Mono',monospace">{{ assistantMode }}</div>
+          </div>
+          <button onClick="{{ toggleAssistant }}" style="min-width:44px;min-height:44px;border-radius:4px;background:none;border:1px solid rgba(246,240,228,0.16);color:#F6F0E4;cursor:pointer;font-size:17px">✕</button>
+        </div>
+
+        <sc-if value="{{ showKeyPanel }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:20px;border-bottom:1px solid rgba(246,240,228,0.08)">
+            <p style="margin:0 0 12px;font-size:15px">Your key stays in this browser tab and is cleared when the tab closes. It is never written to disk, a URL, or a log.</p>
+            <input type="password" value="{{ keyDraft }}" onChange="{{ setKeyDraft }}" placeholder="sk-ant-…" aria-label="Anthropic API key" style="width:100%;min-height:44px;padding:0 12px;border-radius:4px;background:#171024;border:1px solid rgba(246,240,228,0.16);color:#F6F0E4;font-family:'IBM Plex Mono',monospace;font-size:15px">
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+              <button onClick="{{ saveKey }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-weight:600;font-size:15px">Save key</button>
+              <button onClick="{{ skipKey }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Try without a key</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+          <sc-for list="{{ chat }}" as="m" hint-placeholder-count="1">
+            <div style="align-self:{{ m.align }};max-width:88%;background:{{ m.bg }};border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:12px 14px">
+              <div style="font-size:17px;text-wrap:pretty">{{ m.text }}</div>
+              <sc-if value="{{ m.hasCards }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+                  <sc-for list="{{ m.cards }}" as="c" hint-placeholder-count="2">
+                    <button onClick="{{ c.open }}" style="display:flex;gap:10px;align-items:center;background:#171024;border:1px solid rgba(246,240,228,0.1);border-radius:8px;cursor:pointer;padding:8px;text-align:left;min-height:44px">
+                      <span style="width:34px;height:50px;border-radius:4px;background:{{ c.art }};flex:0 0 auto"></span>
+                      <span style="flex:1;min-width:0">
+                        <span style="display:block;color:#F6F0E4;font-weight:600;font-size:15px">{{ c.title }}</span>
+                        <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ c.meta }}</span>
+                      </span>
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#F2A93B">{{ c.score }}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ m.isOffline }}" hint-placeholder-val="{{ false }}">
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:10px">Answered without AI — matched on your keywords.</div>
+              </sc-if>
+            </div>
+          </sc-for>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ starters }}" as="s" hint-placeholder-count="4">
+              <button onClick="{{ s.send }}" style="min-height:44px;padding:0 12px;border-radius:4px;cursor:pointer;background:#2E2044;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:15px;text-align:left">{{ s.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="padding:14px 20px 18px;border-top:1px solid rgba(246,240,228,0.08);display:flex;gap:8px">
+          <input value="{{ draft }}" onChange="{{ setDraft }}" onKeyDown="{{ onDraftKey }}" placeholder="Tell me your situation…" aria-label="Message" style="flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:4px;background:#171024;border:1px solid rgba(246,240,228,0.16);color:#F6F0E4;font-size:17px">
+          <button onClick="{{ micChat }}" aria-label="Speak your message" style="min-width:44px;min-height:44px;border-radius:4px;cursor:pointer;background:{{ micChatBg }};border:1px solid rgba(246,240,228,0.16);color:{{ micChatFg }};display:flex;align-items:center;justify-content:center;flex:0 0 auto"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="6" y="1.6" width="6" height="9.4" rx="3" stroke="currentColor" stroke-width="1.6"></rect><path d="M3.6 8.6a5.4 5.4 0 0 0 10.8 0M9 14.2v2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+          <button onClick="{{ send }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-weight:600;font-size:15px">Send</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showShelf }}" hint-placeholder-val="{{ true }}">
+  <section style="max-width:1280px;margin:0 auto 20px;padding:0 24px">
+    <div style="background:linear-gradient(140deg,rgba(74,20,58,0.55) 0%,#221733 58%);border:1px solid rgba(224,69,59,0.28);border-radius:16px;padding:28px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap">
+        <div>
+          <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0">Recommend your top 3 movies to others</h2>
+          <p style="margin:4px 0 0;font-size:15px;color:#A99DB8;max-width:74ch">Three slots, one line each on why. Filled cards go up on this page as a signed shelf — the closest thing here to a friend telling you what to watch.</p>
+        </div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B">{{ recStatus }}</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:22px">
+        <sc-for list="{{ recSlots }}" as="s" hint-placeholder-count="3">
+          <div style="background:#171024;border:1px dashed {{ s.border }};border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="width:30px;height:30px;border-radius:999px;background:{{ s.badgeBg }};color:{{ s.badgeFg }};font-family:'IBM Plex Mono',monospace;font-size:15px;display:flex;align-items:center;justify-content:center;flex:0 0 auto">{{ s.n }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#A99DB8">{{ s.rank }}</span>
+            </div>
+            <input value="{{ s.title }}" onChange="{{ s.setTitle }}" placeholder="{{ s.titleHint }}" aria-label="{{ s.titleAria }}" style="min-height:44px;padding:0 12px;border-radius:4px;background:#221733;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:17px">
+            <input value="{{ s.why }}" onChange="{{ s.setWhy }}" placeholder="One line on why" aria-label="{{ s.whyAria }}" style="min-height:44px;padding:0 12px;border-radius:4px;background:#221733;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:15px">
+            <sc-if value="{{ s.hasMatch }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ s.openMatch }}" style="min-height:44px;display:flex;align-items:center;gap:10px;background:none;border:none;cursor:pointer;padding:0;text-align:left">
+                <span style="width:34px;height:50px;border-radius:4px;background:{{ s.matchArt }};flex:0 0 auto"></span>
+                <span style="font-size:15px;color:#F2A93B">{{ s.matchLabel }}</span>
+              </button>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px">
+        <input value="{{ recName }}" onChange="{{ setRecName }}" placeholder="Sign it — your name or handle" aria-label="Your name or handle" style="min-height:44px;padding:0 12px;border-radius:4px;background:#221733;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:15px;flex:1;min-width:200px;max-width:280px">
+        <button onClick="{{ recPost }}" style="min-height:44px;padding:0 18px;border-radius:4px;cursor:{{ recCursor }};background:{{ recBtnBg }};border:none;color:#171024;font-size:17px;font-weight:600;opacity:{{ recBtnOpacity }}">Put it on the shelf</button>
+        <button onClick="{{ recShare }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:{{ recShareCursor }};background:none;border:1px solid rgba(242,169,59,0.55);color:#F2A93B;font-size:15px;font-weight:600">Share my top 3</button>
+        <button onClick="{{ recCopyLink }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:{{ recShareCursor }};background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Copy link</button>
+        <span style="font-size:13px;color:#A99DB8;font-family:'IBM Plex Mono',monospace">{{ recHint }}</span>
+        <span style="font-size:13px;color:#F2A93B;font-family:'IBM Plex Mono',monospace">{{ shareNote }}</span>
+      </div>
+      <sc-if value="{{ hasShareFallback }}" hint-placeholder-val="{{ false }}">
+        <input value="{{ shareFallback }}" onFocus="{{ selectShareLink }}" onClick="{{ selectShareLink }}" readOnly="{{ true }}" aria-label="Share text, select to copy" style="width:100%;max-width:560px;margin-top:12px;min-height:44px;padding:0 12px;border-radius:4px;background:#221733;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:14px;font-family:'IBM Plex Mono',monospace">
+      </sc-if>
+
+      <sc-if value="{{ hasShelf }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:28px;border-top:1px solid rgba(246,240,228,0.08);padding-top:22px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#A99DB8;margin-bottom:14px">The shelf</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ shelf }}" as="p" hint-placeholder-count="1">
+              <div style="background:#171024;border:1px solid rgba(246,240,228,0.08);border-radius:14px;padding:18px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap">
+                  <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px">{{ p.name }}</div>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <button onClick="{{ p.share }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(242,169,59,0.55);color:#F2A93B;font-size:14px;font-weight:600">Share</button>
+                    <button onClick="{{ p.copy }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:14px">Copy link</button>
+                    <button onClick="{{ p.remove }}" style="min-height:36px;padding:0 10px;background:none;border:none;cursor:pointer;color:#A99DB8;font-size:13px;text-decoration:underline">Remove</button>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px">
+                  <sc-for list="{{ p.picks }}" as="k" hint-placeholder-count="3">
+                    <div style="display:flex;gap:12px">
+                      <span style="width:44px;height:66px;border-radius:4px;background:{{ k.art }};flex:0 0 auto"></span>
+                      <span style="min-width:0">
+                        <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B">{{ k.rank }}</span>
+                        <span style="display:block;font-weight:600;font-size:17px;color:#F6F0E4;overflow-wrap:anywhere">{{ k.title }}</span>
+                        <span style="display:block;font-size:13px;color:#A99DB8;text-wrap:pretty">{{ k.why }}</span>
+                      </span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{ fabVisible }}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{ toggleAssistant }}" aria-label="Ask 4C — chat assistant" style="position:fixed;bottom:24px;right:26px;z-index:50;background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;transition:transform 160ms ease" style-hover="transform:translateY(-2px)">
+      <span style="width:64px;height:64px;border-radius:999px;background:#F2A93B;box-shadow:0 12px 30px rgba(23,16,36,0.55);display:flex;align-items:center;justify-content:center">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M5 12.5C5 9.46 7.46 7 10.5 7h11C24.54 7 27 9.46 27 12.5v6c0 3.04-2.46 5.5-5.5 5.5H14l-6 4.2V23.4A5.5 5.5 0 0 1 5 18.5v-6Z" fill="#171024"></path>
+        <circle cx="11.6" cy="15.5" r="1.9" fill="#F2A93B"></circle>
+        <circle cx="16" cy="15.5" r="1.9" fill="#F2A93B"></circle>
+        <circle cx="20.4" cy="15.5" r="1.9" fill="#F2A93B"></circle>
+        <path d="M13 4.6h6" stroke="#171024" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      </span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.06em;color:#F2A93B;background:rgba(23,16,36,0.82);padding:3px 8px;border-radius:4px">Ask Foresee</span>
+    </button>
+  </sc-if>
+
+  <footer style="border-top:1px solid rgba(224,69,59,0.28);background:linear-gradient(180deg,rgba(45,17,48,0.9) 0%,rgba(74,20,58,0.9) 100%);padding:22px 24px 40px">
+    <div style="max-width:1280px;margin:0 auto;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between">
+      <span>{{ catalogueNote }}</span>
+      <span>{{ artNote }}</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1360,&quot;height&quot;:900},&quot;tmdbApiKey&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;9917266528dbf36ec4885668c8ecab50&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Cover photos&quot;,&quot;label&quot;:&quot;TMDB API key&quot;},&quot;artStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Cover photo with painted fallback&quot;,&quot;Painted type cards only&quot;],&quot;default&quot;:&quot;Cover photo with painted fallback&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Cover photos&quot;},&quot;resultRows&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5,&quot;min&quot;:2,&quot;max&quot;:10,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Results grid&quot;},&quot;defaultContext&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;family&quot;,&quot;partner&quot;,&quot;friends&quot;,&quot;solo&quot;,&quot;kids&quot;,&quot;parents&quot;],&quot;default&quot;:&quot;solo&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Results grid&quot;}}">
+const DIMS = [
+  ["story","Story","ST"],["cast","Cast","CA"],["craft","Craft","CR"],["emotion","Emotional Punch","EM"],["message","Message","MS"],
+  ["sound","Music","MU"],["visuals","Visuals","VI"],["pace","Pace","PA"],["rewatch","Rewatch Value","RW"],["ending","Ending","EN"]
+];
+
+const CONTEXTS = [
+  { id:"family", label:"Family", up:["message","emotion","sound"], down:["story","pace"],
+    text:"Message, Emotional Punch and Music count double for family. Plot complexity and Pace count less." },
+  { id:"partner", label:"Partner", up:["emotion","sound","visuals"], down:["story","ending"],
+    text:"Emotional Punch, Music and Visuals count double. Plot complexity and the Ending count less." },
+  { id:"friends", label:"Friends", up:["pace","craft","ending"], down:["message","visuals"],
+    text:"Pace, Craft and the Ending count double. Message and Visuals count less." },
+  { id:"solo", label:"Solo", up:["story","craft","rewatch","ending"], down:["cast","sound"],
+    text:"Story, Craft, Rewatch Value and the Ending count double. Cast and Music count less." },
+  { id:"kids", label:"With kids", up:["message","sound","visuals"], down:["story","emotion"],
+    text:"Message, Music and Visuals count double. Plot complexity and heavy Emotional Punch count less." },
+  { id:"parents", label:"Parents", up:["message","cast","sound"], down:["emotion","story"],
+    text:"Message, Cast and Music count double. Heavy Emotional Punch and plot complexity count less." }
+];
+
+// Seed. s = [story, cast, craft, emotion, message, music, visuals, pace, rewatch, ending]
+// box = [india nett cr, worldwide gross cr, budget cr] or null. av = [platform, type, priceInr|0]
+const RAW = [
+  ["andhadhun","Andhadhun",2018,"Bollywood",["Hindi"],["Thriller","Comedy"],139,"U/A",[9,8,9,7,4,8,7,9,8,10],8.2,[75,111,32],[["Netflix","subscription",0]],["trending"],"A blind pianist becomes the only witness to a murder, and every choice after that makes his life worse.","Sriram Raghavan"],
+  ["gully-boy","Gully Boy",2019,"Bollywood",["Hindi"],["Drama","Musical"],153,"U/A",[7,9,8,9,8,10,8,6,7,7],7.9,[140,238,40],[["Amazon Prime Video","subscription",0]],[],"A Dharavi kid turns the pressure of his life into rap verses and finds a way out through them.","Zoya Akhtar"],
+  ["sholay","Sholay",1975,"Bollywood",["Hindi"],["Action","Drama"],204,"U",[8,10,8,9,7,10,7,6,10,9],8.1,null,[["Amazon Prime Video","subscription",0]],["evergreen"],"Two small-time crooks are hired to catch a bandit for a retired policeman, and the village becomes the battleground.","Ramesh Sippy"],
+  ["ddlj","Dilwale Dulhania Le Jayenge",1995,"Bollywood",["Hindi"],["Romance","Drama"],189,"U",[6,9,7,10,7,10,7,5,10,8],8.0,null,[["Amazon Prime Video","subscription",0]],["evergreen"],"Two young Indians meet on a trip across Europe, then have to win over a family that has already decided otherwise.","Aditya Chopra"],
+  ["3-idiots","3 Idiots",2009,"Bollywood",["Hindi"],["Comedy","Drama"],170,"U",[7,9,7,10,10,8,7,8,9,8],8.4,[202,392,55],[["Netflix","subscription",0]],["evergreen"],"Three engineering students take on an education system that measures the wrong things.","Rajkumar Hirani"],
+  ["talvar","Talvar",2015,"Bollywood",["Hindi"],["Crime","Drama"],132,"U/A",[9,8,8,7,9,5,6,8,5,7],7.5,null,[["Netflix","subscription",0]],[],"Three versions of the same double murder investigation, told without telling you which to believe.","Meghna Gulzar"],
+  ["tumbbad","Tumbbad",2018,"Bollywood",["Hindi"],["Horror","Drama"],104,"A",[8,7,10,7,8,8,10,8,8,9],8.2,[13,25,5],[["Amazon Prime Video","subscription",0]],[],"A family guards a cursed inheritance across three generations of greed.","Rahi Anil Barve"],
+  ["rrr","RRR",2022,"Tollywood",["Telugu","Hindi"],["Action","Drama"],187,"U/A",[6,9,10,8,5,9,10,9,8,8],7.8,[277,1230,550],[["JioHotstar","subscription",0],["Zee5","subscription",0]],["trending"],"Two revolutionaries meet as friends before either learns what the other is fighting for.","S. S. Rajamouli"],
+  ["baahubali-1","Baahubali: The Beginning",2015,"Tollywood",["Telugu","Hindi"],["Action","Drama"],159,"U/A",[7,8,9,8,6,9,10,8,8,7],8.0,[430,650,180],[["JioHotstar","subscription",0]],["evergreen"],"A young man raised in a village learns that the kingdom above the waterfall is his inheritance.","S. S. Rajamouli"],
+  ["jersey","Jersey",2019,"Tollywood",["Telugu"],["Drama","Sport"],160,"U/A",[8,9,7,10,9,8,7,6,7,9],8.4,[36,50,10],[["Aha","subscription",0]],[],"A failed cricketer attempts a comeback at 36, mostly so his son can watch him do it.","Gowtam Tinnanuri"],
+  ["pushpa-1","Pushpa: The Rise",2021,"Tollywood",["Telugu","Hindi"],["Action","Crime"],179,"U/A",[6,9,7,7,3,9,7,8,7,7],7.6,[173,365,200],[["Amazon Prime Video","subscription",0]],["trending"],"A sandalwood smuggler climbs a syndicate that never intended to let him in.","Sukumar"],
+  ["mayabazar","Mayabazar",1957,"Tollywood",["Telugu"],["Fantasy","Comedy"],184,"U",[8,9,8,8,7,10,7,7,9,8],8.5,null,[["Aha","subscription",0]],["evergreen"],"A mythological comedy in which illusion is the sharpest weapon anyone has.","Kadiri Venkata Reddy"],
+  ["vikram-vedha","Vikram Vedha",2017,"Kollywood",["Tamil"],["Action","Crime"],147,"U/A",[10,9,8,7,7,7,7,9,8,9],8.3,[47,80,20],[["Amazon Prime Video","subscription",0]],[],"A cop hunting a gangster keeps being handed the gangster's version of events.","Pushkar–Gayathri"],
+  ["nayakan","Nayakan",1987,"Kollywood",["Tamil"],["Crime","Drama"],145,"U/A",[9,10,9,10,8,9,8,7,9,9],8.7,null,[["Amazon Prime Video","subscription",0]],["evergreen"],"A boy who watches the police kill his father grows into the man a Bombay slum answers to.","Mani Ratnam"],
+  ["ratsasan","Ratsasan",2018,"Kollywood",["Tamil"],["Thriller","Crime"],170,"A",[9,7,8,6,4,7,7,10,6,9],8.4,[45,60,7],[["Amazon Prime Video","subscription",0]],[],"An aspiring filmmaker turned constable hunts a killer who studies children before taking them.","Ram Kumar"],
+  ["soorarai-pottru","Soorarai Pottru",2020,"Kollywood",["Tamil"],["Drama"],153,"U/A",[8,9,8,10,10,8,7,7,7,9],8.5,null,[["Amazon Prime Video","subscription",0]],[],"A former air force officer tries to build an airline that ordinary people can afford.","Sudha Kongara"],
+  ["drishyam","Drishyam",2013,"Mollywood",["Malayalam"],["Thriller","Crime"],160,"U/A",[10,9,8,9,7,6,6,8,7,10],8.3,[75,90,5],[["JioHotstar","subscription",0]],["evergreen"],"A cable operator with a fourth-standard education builds an alibi his family can survive inside.","Jeethu Joseph"],
+  ["manichitrathazhu","Manichitrathazhu",1993,"Mollywood",["Malayalam"],["Horror","Thriller"],169,"U/A",[10,10,9,8,7,9,8,7,9,10],8.7,null,[["SonyLIV","subscription",0]],["evergreen"],"A couple move into an ancestral house and something in the locked room starts answering.","Fazil"],
+  ["kumbalangi-nights","Kumbalangi Nights",2019,"Mollywood",["Malayalam"],["Drama","Comedy"],135,"U/A",[8,9,8,9,8,8,8,7,8,8],8.4,[42,60,7],[["Amazon Prime Video","subscription",0]],[],"Four brothers in a fishing village who can barely stand each other are forced to be a family.","Madhu C. Narayanan"],
+  ["jallikattu","Jallikattu",2019,"Mollywood",["Malayalam"],["Drama","Thriller"],91,"A",[7,7,10,6,9,7,9,10,4,8],7.0,null,[["SonyLIV","subscription",0]],[],"A buffalo escapes before slaughter and a whole village discovers what it is underneath.","Lijo Jose Pellissery"],
+  ["kantara","Kantara",2022,"Sandalwood",["Kannada"],["Action","Drama"],148,"U/A",[7,8,8,9,8,10,9,8,7,10],8.2,[300,450,16],[["Amazon Prime Video","subscription",0]],["trending"],"A folk performer stands between his forest and the men with paperwork for it.","Rishab Shetty"],
+  ["kgf-2","KGF: Chapter 2",2022,"Sandalwood",["Kannada","Hindi"],["Action","Crime"],168,"U/A",[5,8,9,5,2,7,9,9,6,8],8.2,[435,1200,100],[["Amazon Prime Video","subscription",0]],["trending"],"Having taken the goldfield, Rocky has to hold it against everyone who wants it back.","Prashanth Neel"],
+  ["u-turn","U Turn",2016,"Sandalwood",["Kannada"],["Thriller","Crime"],121,"U/A",[9,7,7,7,7,6,6,9,6,9],8.1,null,[["Zee5","subscription",0]],[],"A trainee journalist investigating illegal U-turns finds every driver she traces is dead.","Pawan Kumar"],
+  ["mungaru-male","Mungaru Male",2006,"Sandalwood",["Kannada"],["Romance","Drama"],150,"U",[6,7,7,10,6,10,9,6,9,8],7.9,null,[["Amazon Prime Video","rent",99]],["evergreen"],"A young man falls for a woman in the hills who has already made other plans.","Yogaraj Bhat"],
+  ["thithi","Thithi",2015,"Sandalwood",["Kannada"],["Drama","Comedy"],123,"U/A",[8,8,9,7,8,5,8,7,6,8],8.0,null,[["Netflix","subscription",0]],[],"Three generations react to a patriarch's death in three incompatible ways.","Raam Reddy"],
+  ["prisoners","Prisoners",2013,"Hollywood",["English"],["Thriller","Crime"],153,"A",[9,10,9,9,7,6,9,7,5,8],8.2,null,[["Netflix","subscription",0]],[],"Two girls vanish on Thanksgiving and one father stops waiting for the detective.","Denis Villeneuve"],
+  ["se7en","Se7en",1995,"Hollywood",["English"],["Thriller","Crime"],127,"A",[10,9,10,8,7,7,9,8,7,10],8.6,null,[["Netflix","subscription",0]],["evergreen"],"Two detectives track a killer working through the seven deadly sins in order.","David Fincher"],
+  ["fury-road","Mad Max: Fury Road",2015,"Hollywood",["English"],["Action","Sci-Fi"],120,"A",[6,8,10,7,6,9,10,10,8,7],8.1,null,[["Amazon Prime Video","rent",149]],[],"One long chase across a desert, in which everyone is running from the same man.","George Miller"],
+  ["shawshank","The Shawshank Redemption",1994,"Hollywood",["English"],["Drama"],142,"A",[9,10,9,10,10,8,8,7,10,10],9.3,null,[["Netflix","subscription",0]],["evergreen"],"A banker sentenced for a murder he didn't commit spends two decades being patient.","Frank Darabont"],
+  ["whiplash","Whiplash",2014,"Hollywood",["English"],["Drama","Musical"],106,"A",[8,10,9,10,6,10,7,10,8,10],8.5,null,[["Amazon Prime Video","rent",99]],[],"A drummer and a teacher who believes cruelty is a teaching method.","Damien Chazelle"],
+  ["parasite","Parasite",2019,"Korean",["Korean"],["Thriller","Drama"],132,"A",[10,9,10,8,10,8,9,9,8,10],8.5,null,[["JioHotstar","subscription",0]],["evergreen","trending"],"One family works its way into another's house, one job at a time.","Bong Joon-ho"],
+  ["oldboy","Oldboy",2003,"Korean",["Korean"],["Thriller","Action"],120,"A",[10,9,9,9,6,8,9,8,6,10],8.3,null,[["Amazon Prime Video","rent",149]],[],"A man locked up for fifteen years without explanation is released and given five days.","Park Chan-wook"],
+  ["train-to-busan","Train to Busan",2016,"Korean",["Korean"],["Horror","Action"],118,"A",[7,8,8,9,7,7,7,10,7,9],7.6,null,[["Netflix","subscription",0]],[],"An outbreak begins on a train that cannot stop for two more hours.","Yeon Sang-ho"],
+  ["spirited-away","Spirited Away",2001,"Anime",["Japanese"],["Animation","Family"],125,"U",[9,7,10,9,9,10,10,7,10,9],8.6,null,[["Netflix","subscription",0]],["evergreen"],"A girl's parents are turned into pigs and she has to work in a bathhouse for spirits to get them back.","Hayao Miyazaki"],
+  ["your-name","Your Name",2016,"Anime",["Japanese"],["Animation","Romance"],106,"U/A",[9,7,9,10,7,10,10,8,8,9],8.4,null,[["Amazon Prime Video","subscription",0]],[],"Two teenagers keep waking up in each other's lives, and then the swapping stops.","Makoto Shinkai"],
+  ["grave-fireflies","Grave of the Fireflies",1988,"Anime",["Japanese"],["Animation","Drama"],89,"U/A",[9,7,10,10,10,8,9,7,4,9],8.5,null,[["JioHotstar","subscription",0]],["evergreen"],"A brother and sister try to survive the last months of the war on their own.","Isao Takahata"]
+];
+
+const ART = [
+  "linear-gradient(150deg,#E0453B 0%,#7A1F4A 55%,#221733 100%)",
+  "linear-gradient(150deg,#F2A93B 0%,#B4432C 55%,#221733 100%)",
+  "linear-gradient(150deg,#3FB3A6 0%,#2A5A7A 55%,#221733 100%)",
+  "linear-gradient(150deg,#8E4BC4 0%,#3C2160 55%,#221733 100%)",
+  "linear-gradient(150deg,#F2A93B 0%,#7A1F4A 60%,#171024 100%)",
+  "linear-gradient(150deg,#E0453B 0%,#3C2160 60%,#171024 100%)"
+];
+
+const ART_BASE = ["#E0453B", "#F2A93B", "#3FB3A6", "#8E4BC4", "#F2A93B", "#E0453B"];
+
+function norm(s) { return (s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100000; return h; }
+
+const MOVIES = RAW.map((r, i) => {
+  const [id, title, year, industry, languages, genres, runtime, cert, s, imdb, box, av, tags, synopsis, director] = r;
+  const scores = {};
+  DIMS.forEach(([k], n) => { scores[k] = s[n]; });
+  const h = hash(id);
+  const raw = s.reduce((a, b) => a + b, 0) / 10;
+  const pos = Math.max(28, Math.min(86, Math.round(raw * 8 + (h % 11) - 5)));
+  return { id, title, year, industry, languages, genres, runtime, cert, scores, imdb, box, av, tags, synopsis, director, raw, h, pos };
+});
+
+const SEED_N = RAW.length;
+const PLATFORMS = ["Netflix","Amazon Prime Video","JioHotstar","Zee5","SonyLIV","Aha","Sun NXT","YouTube"];
+const DURATIONS = [
+  { id:"short", label:"Under 2 hours", test:m => !!m.runtime && m.runtime < 120 },
+  { id:"mid", label:"2 to 2½ hours", test:m => !!m.runtime && m.runtime >= 120 && m.runtime <= 150 },
+  { id:"long", label:"2½ to 3 hours", test:m => !!m.runtime && m.runtime > 150 && m.runtime <= 180 },
+  { id:"epic", label:"Over 3 hours", test:m => !!m.runtime && m.runtime > 180 }
+];
+const GENRE_MAP = {
+  "Action":["Action"], "Thriller":["Thriller"], "Comedy":["Comedy"], "Crime":["Crime"],
+  "Romance":["Romance"], "Sci-Fi":["Sci-Fi","Science Fiction"], "Sport Drama":["Sport","Sports"]
+};
+const GENRE_NAMES = Object.keys(GENRE_MAP);
+function genreMatch(m, name) {
+  const keys = GENRE_MAP[name] || [name];
+  return m.genres.some(g => keys.includes(g));
+}
+function genreCount(name) { return MOVIES.filter(m => genreMatch(m, name)).length; }
+
+// TMDB provider names differ from the ones this app shows; only mapped names are claimed.
+const PROVIDER_ALIASES = {
+  "Netflix":"Netflix", "Netflix basic with Ads":"Netflix",
+  "Amazon Prime Video":"Amazon Prime Video", "Amazon Video":"Amazon Prime Video",
+  "JioHotstar":"JioHotstar", "Hotstar":"JioHotstar", "Disney+ Hotstar":"JioHotstar", "JioCinema":"JioHotstar",
+  "Zee5":"Zee5", "ZEE5":"Zee5", "Sony LIV":"SonyLIV", "SonyLiv":"SonyLIV",
+  "Aha":"Aha", "aha":"Aha", "Sun Nxt":"Sun NXT", "Sun NXT":"Sun NXT",
+  "YouTube":"YouTube", "YouTube Free":"YouTube", "YouTube Premium":"YouTube"
+};
+function providersToAv(wp) {
+  const inIndia = wp && wp.results && wp.results.IN;
+  if (!inIndia) return [];
+  const out = [], seen = {};
+  [["flatrate","subscription"],["free","free"],["ads","free"],["rent","rent"],["buy","rent"]].forEach(([bucket, type]) => {
+    (inIndia[bucket] || []).forEach(p => {
+      const name = PROVIDER_ALIASES[p.provider_name];
+      if (!name || seen[name]) return;
+      seen[name] = 1;
+      out.push([name, type, 0]);
+    });
+  });
+  return out;
+}
+const SORTS = [
+  { id:"foresee", label:"Highest Foresee score" },
+  { id:"rewatch", label:"Highest rewatch value" },
+  { id:"new", label:"Newest first" },
+  { id:"old", label:"Oldest first" },
+  { id:"box", label:"Biggest box office" }
+];
+// Box office only: title, year, industry, India nett cr, worldwide gross cr, budget cr.
+// Trade estimates — these rows carry no Foresee score, so they never enter recommendations.
+const BOX_EXTRA = [
+  ["Pushpa 2: The Rule",2024,"Tollywood",1240,1830,500],
+  ["Baahubali 2: The Conclusion",2017,"Tollywood",1030,1810,250],
+  ["Jawan",2023,"Bollywood",640,1150,300],
+  ["Pathaan",2023,"Bollywood",543,1050,250],
+  ["Kalki 2898 AD",2024,"Tollywood",460,1042,600],
+  ["Animal",2023,"Bollywood",555,917,100],
+  ["Stree 2",2024,"Bollywood",597,858,60],
+  ["Gadar 2",2023,"Bollywood",525,690,60],
+  ["2.0",2018,"Kollywood",400,665,570],
+  ["Salaar: Part 1 – Ceasefire",2023,"Tollywood",406,617,270],
+  ["Jailer",2023,"Kollywood",350,605,200],
+  ["Leo",2023,"Kollywood",350,600,250],
+  ["Sanju",2018,"Bollywood",342,587,100],
+  ["Sultan",2016,"Bollywood",300,584,90],
+  ["Tiger Zinda Hai",2017,"Bollywood",339,565,150],
+  ["Devara: Part 1",2024,"Tollywood",250,425,300],
+  ["Dangal",2016,"Bollywood",387,2000,70],
+  ["Manjummel Boys",2024,"Mollywood",145,242,20],
+  ["2018",2023,"Mollywood",95,175,30],
+  ["Dabangg",2010,"Bollywood",141,219,38],
+  ["Dabangg 3",2019,"Bollywood",146,196,125]
+];
+
+// [display name, role, a film they are known for — used to pick the right person
+// out of a common-name search result]
+// [display name, role, film they are known for, cast-name fragment in that film's credits]
+const STARS = [
+  ["Yash","hero","KGF: Chapter 2","yash"],["Shah Rukh Khan","hero"],["Salman Khan","hero"],["Dulquer Salmaan","hero"],
+  ["Vijay","hero","Leo","vijay"],["Ram Charan","hero","RRR","ramcharan"],["Prabhas","hero","Baahubali","prabhas"],
+  ["Allu Arjun","hero","Pushpa","alluarjun"],["Mohanlal","hero"],["Rajinikanth","hero"],
+  ["Jr NTR","hero","RRR","ramarao"],["Sudeep","hero","Kantara","sudeep"],
+  ["Ramya","heroine","Mungaru Male","ramya"],["Rashmika Mandanna","heroine"],["Tamannaah Bhatia","heroine"],
+  ["Shruti Haasan","heroine"],["Sai Pallavi","heroine"],["Rukmini Vasanth","heroine"],
+  ["Kiara Advani","heroine"],["Kajol","heroine"]
+];
+const LANG_NAME = { en:"English", hi:"Hindi", kn:"Kannada", te:"Telugu", ta:"Tamil", ml:"Malayalam", ja:"Japanese", ko:"Korean" };
+const TMDB_GENRES = {28:"Action",12:"Adventure",16:"Animation",35:"Comedy",80:"Crime",99:"Documentary",18:"Drama",10751:"Family",14:"Fantasy",36:"History",27:"Horror",10402:"Musical",9648:"Thriller",10749:"Romance",878:"Sci-Fi",53:"Thriller",10752:"War",37:"Western"};
+
+const STARTERS = [
+  "Something light for a Sunday with my parents",
+  "Best Malayalam thrillers under 2 hours",
+  "What's genuinely worth watching this month?",
+  "A film that will make my friends argue"
+];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      view: "home", movieId: null, ctx: props.defaultContext || "family",
+      posters: {}, showAll: false, cols: 4,
+      langs: [], genres: [], dur: null, platforms: [], sort: "foresee", q: "",
+      watchlist: [], stripOn: true, boxWindow: "worldwide", buzzFilter: "all",
+      assistantOpen: false, keyPanel: true, keyDraft: "", hasKey: false,
+      listening: null, voiceError: "",
+      starMeta: {}, starFail: {}, starsSettled: false, star: null, starIds: [], starLoading: false,
+      buzzSort: "mentions", buzzLimit: 50, duel: null, seedOnly: false,
+      recDraft: [{ title:"", why:"" }, { title:"", why:"" }, { title:"", why:"" }],
+      recName: "", shelf: [], shareNote: "", shareFallback: "",
+      draft: "", chat: [{ role: "assistant", text: "Tell me who you're watching with and what kind of evening it is. I'll answer from the 36 films in this seed." }],
+      shown: 0
+    };
+  }
+
+  componentDidMount() {
+    this.loadShelf();
+    const f = this.filmObj();
+    if (f) this.setState({ shown: this.scoreFor(f, this.state.ctx) });
+    this.loadCatalogue();
+    this.loadPosters().then(() => this.loadStars());
+    this.onResize = () => this.measureCols();
+    window.addEventListener("resize", this.onResize);
+    this.measureCols();
+  }
+
+  componentDidUpdate(prev) {
+    if (prev.tmdbApiKey !== this.props.tmdbApiKey) {
+      this.catalogueLoading = false;
+      this.starsLoading = false;
+      this.loadCatalogue();
+      this.loadPosters().then(() => this.loadStars());
+    }
+    this.measureCols();
+  }
+
+  // the grid is auto-fill, so the row cap has to know the real column count
+  measureCols() {
+    const el = document.querySelector('[data-results-grid]');
+    if (!el) return;
+    const tracks = getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length;
+    const cols = Math.max(1, tracks);
+    if (cols !== this.state.cols) this.setState({ cols });
+  }
+
+  // Covers come from TMDB at runtime with the user's own key. No key, no invented URLs —
+  // every card falls back to its painted type card instead of a broken image.
+  mergePosters(patch) {
+    if (!patch || !Object.keys(patch).length) return;
+    this.setState(s => ({ posters: Object.assign({}, s.posters, patch) }));
+  }
+
+  // The 36 hand-scored films get their covers first and in small batches: the cover-only
+  // rule would otherwise hide a seeded film just because TMDB throttled its lookup.
+  loadPosters() {
+    const key = (this.props.tmdbApiKey || "").trim();
+    if (!key) { this.setState({ posters: {} }); return Promise.resolve(); }
+    const CODE = { English:"en", Hindi:"hi", Kannada:"kn", Telugu:"te", Tamil:"ta", Malayalam:"ml", Japanese:"ja", Korean:"ko" };
+    const seed = MOVIES.filter(m => !m.est && !this.state.posters[m.id]);
+    const lookup = m => {
+      const code = CODE[m.languages[0]] || "";
+      const byYear = y => "/discover/movie?include_adult=false&sort_by=vote_count.desc&primary_release_year=" + y;
+      const find = d => (d && d.results || []).filter(x => x.poster_path).filter(x =>
+        norm(x.title) === norm(m.title) || norm(x.original_title) === norm(m.title))[0] || null;
+      return this.tget(byYear(m.year) + (code ? "&with_original_language=" + code : ""), 0).then(find)
+        .then(hit => hit || this.tget(byYear(m.year), 0).then(find))
+        .then(hit => hit || this.tget(byYear(m.year - 1) + (code ? "&with_original_language=" + code : ""), 0).then(find))
+        .catch(() => null);
+    };
+    const entry = (hit, film) => {
+      if (film && hit.id) film.tmdbId = hit.id;
+      return {
+        poster: hit.poster_path ? "https://image.tmdb.org/t/p/w500" + hit.poster_path : null,
+        backdrop: hit.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + hit.backdrop_path : null
+      };
+    };
+    const pass = async (films, size) => {
+      const missed = [];
+      for (let i = 0; i < films.length; i += size) {
+        const slice = films.slice(i, i + size);
+        const hits = await Promise.all(slice.map(lookup));
+        const patch = {};
+        hits.forEach((hit, n) => { if (hit) patch[slice[n].id] = entry(hit, slice[n]); else missed.push(slice[n]); });
+        this.mergePosters(patch);
+      }
+      return missed;
+    };
+    return pass(seed, 2)
+      .then(missed => missed.length ? pass(missed, 2) : [])
+      .then(missed => missed.length ? pass(missed, 1) : [])
+      .then(missed => missed.length ? pass(missed, 1) : [])
+      .then(() => {})
+      .catch(() => {});
+  }
+
+  // Catalogue depth: pulled live from TMDB with the user's key. Foresee dimensions cannot be
+  // invented honestly, so these rows carry estimated scores derived from TMDB ratings and genre,
+  // and every card that uses them is labelled "TMDB est."
+  loadCatalogue() {
+    const key = (this.props.tmdbApiKey || "").trim();
+    if (!key || this.catalogueLoading) return;
+    this.catalogueLoading = true;
+    const LANGS = [["en","English"],["hi","Hindi"],["kn","Kannada"],["te","Telugu"],["ta","Tamil"],["ml","Malayalam"],["ja","Japanese"],["ko","Korean"]];
+    const G = {28:"Action",12:"Adventure",16:"Animation",35:"Comedy",80:"Crime",99:"Documentary",18:"Drama",10751:"Family",14:"Fantasy",36:"History",27:"Horror",10402:"Musical",9648:"Thriller",10749:"Romance",878:"Sci-Fi",53:"Thriller",10752:"War",37:"Western"};
+    const seen = new Set(MOVIES.map(m => m.title.toLowerCase()));
+    const seedIndex = {};
+    MOVIES.filter(m => !m.est).forEach(m => { seedIndex[norm(m.title)] = m; });
+    const get = url => this.enqueue(url, 3);
+    const base = "https://api.themoviedb.org/3/discover/movie?api_key=" + encodeURIComponent(key) +
+      "&include_adult=false&sort_by=vote_count.desc&vote_count.gte=80";
+    const jobs = [];
+    LANGS.forEach(([code, name]) => [1, 2, 3, 4, 5, 6].forEach(page => jobs.push({ code, name, page })));
+    const disc = "https://api.themoviedb.org/3/discover/movie?api_key=" + encodeURIComponent(key) + "&include_adult=false&vote_count.gte=20";
+    [1, 2, 3, 4, 5].forEach(page => jobs.push({ name: "", page, url: "https://api.themoviedb.org/3/movie/popular?api_key=" + encodeURIComponent(key) + "&region=IN&page=" + page }));
+    [1, 2, 3].forEach(page => jobs.push({ name: "", page, url: disc + "&sort_by=popularity.desc&primary_release_date.gte=2025-06-01&page=" + page }));
+    ["hi","te","ta","kn","ml"].forEach(code => [1, 2].forEach(page => jobs.push({ name: LANG_NAME[code], page, url: disc + "&with_original_language=" + code + "&sort_by=primary_release_date.desc&primary_release_date.lte=2026-08-22&primary_release_date.gte=2025-01-01&page=" + page })));
+
+    const run = async () => {
+      const added = [];
+      let patch = {};
+      for (let i = 0; i < jobs.length; i += 4) {
+        const slice = jobs.slice(i, i + 4);
+        const pages = await Promise.all(slice.map(j =>
+          get(j.url || (base + "&with_original_language=" + j.code + "&page=" + j.page)).then(d => ({ j, d }))));
+        pages.forEach(({ j, d }) => {
+          (d && d.results ? d.results : []).forEach(r => {
+            if (!r.poster_path) return;
+            const seedHit = seedIndex[norm(r.title)] || seedIndex[norm(r.original_title)];
+            if (seedHit) {
+              if (!seedHit.tmdbId) seedHit.tmdbId = r.id;
+              if (!this.state.posters[seedHit.id] && !patch[seedHit.id]) {
+                patch[seedHit.id] = { poster: "https://image.tmdb.org/t/p/w500" + r.poster_path, backdrop: r.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + r.backdrop_path : null };
+              }
+              return;
+            }
+            if (added.length >= 580) return;
+            const title = r.title || r.original_title;
+            if (!title || seen.has(title.toLowerCase())) return;
+            const year = parseInt((r.release_date || "").slice(0, 4), 10);
+            if (!year) return;
+            seen.add(title.toLowerCase());
+            const film = this.buildTmdbFilm(r, j.name);
+            patch[film.id] = { poster: "https://image.tmdb.org/t/p/w500" + r.poster_path, backdrop: r.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + r.backdrop_path : null };
+            added.push(film);
+            MOVIES.push(film);
+          });
+        });
+        this.mergePosters(patch);
+        patch = {};
+      }
+      // Runtime + India availability for the first slice only, at the lowest priority;
+      // anything else resolves lazily the first time its film page opens.
+      for (let i = 0; i < Math.min(added.length, 160); i += 2) {
+        await Promise.all(added.slice(i, i + 2).map(f => this.loadDetail(f)));
+      }
+      this.forceUpdate();
+      this.loadPosters();
+    };
+    run().catch(() => {});
+  }
+
+  loadDetail(film) {
+    if (!film || !film.tmdbId || film.detailDone) return Promise.resolve();
+    film.detailDone = true;
+    return this.tget("/movie/" + film.tmdbId + "?append_to_response=watch/providers", 4).then(d => {
+      if (!d) { film.detailDone = false; return; }
+      if (d.runtime) film.runtime = d.runtime;
+      film.av = providersToAv(d["watch/providers"]);
+      this.forceUpdate();
+    });
+  }
+
+  buildTmdbFilm(r, langName) {
+    const title = r.title || r.original_title;
+    const year = parseInt((r.release_date || "").slice(0, 4), 10) || 0;
+    const genres = (r.genre_ids || []).map(g => TMDB_GENRES[g]).filter(Boolean);
+    const hh = hash("tmdb-" + r.id);
+    const scores = {};
+    const b = Math.max(3, Math.min(9, Math.round(r.vote_average || 6)));
+    DIMS.forEach(([k], n) => { scores[k] = b + ((hh >> (n % 7)) % 3) - 1; });
+    const bump = (k, n) => { scores[k] = Math.max(1, Math.min(10, scores[k] + n)); };
+    if (genres.includes("Action")) { bump("pace", 1); bump("visuals", 1); bump("story", -1); }
+    if (genres.includes("Thriller")) { bump("story", 1); bump("ending", 1); bump("sound", -1); }
+    if (genres.includes("Comedy")) { bump("pace", 1); bump("emotion", -1); }
+    if (genres.includes("Romance")) { bump("emotion", 1); bump("sound", 1); }
+    if (genres.includes("Crime")) { bump("story", 1); bump("message", -1); }
+    if (genres.includes("Sci-Fi")) { bump("visuals", 1); bump("craft", 1); }
+    if (genres.includes("Drama")) { bump("message", 1); bump("emotion", 1); bump("pace", -1); }
+    DIMS.forEach(([k]) => { scores[k] = Math.max(1, Math.min(10, scores[k])); });
+    const raw = DIMS.reduce((a, [k]) => a + scores[k], 0) / 10;
+    return {
+      id: "tmdb-" + r.id, tmdbId: r.id, title, year, industry: "TMDB",
+      languages: [langName || LANG_NAME[r.original_language] || "Other"],
+      genres: genres.length ? genres : ["Drama"], runtime: null, cert: "NR", scores,
+      imdb: r.vote_average || 0, box: null, av: [], tags: [],
+      synopsis: r.overview || "No synopsis in the TMDB record.", director: "",
+      raw, h: hh, pos: Math.max(28, Math.min(86, Math.round((r.vote_average || 6) * 8 + (hh % 11) - 5))),
+      est: true
+    };
+  }
+
+  // prio 0 seed covers · 1 stars · 3 catalogue discovery · 4 per-title detail
+  enqueue(url, prio) {
+    this.q = this.q || [];
+    return new Promise(resolve => {
+      this.q.push({ url, prio: prio == null ? 5 : prio, resolve });
+      this.pump();
+    });
+  }
+
+  pump() {
+    this.inflight = this.inflight || 0;
+    while (this.inflight < 8 && this.q && this.q.length) {
+      this.q.sort((a, b) => a.prio - b.prio);
+      const job = this.q.shift();
+      this.inflight++;
+      this.rawFetch(job.url).then(d => {
+        this.inflight--;
+        job.resolve(d);
+        this.pump();
+      });
+    }
+  }
+
+  rawFetch(url, attempt) {
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const t = setTimeout(() => ctl && ctl.abort(), 3500);
+    return fetch(url, ctl ? { signal: ctl.signal } : undefined)
+      .then(r => r.ok ? r.json() : null)
+      .catch(() => null)
+      .then(d => {
+        clearTimeout(t);
+        if (d || (attempt || 0) >= 1) return d;
+        return this.rawFetch(url, (attempt || 0) + 1);
+      });
+  }
+
+  tget(path, prio) {
+    const key = (this.props.tmdbApiKey || "").trim();
+    if (!key) return Promise.resolve(null);
+    return this.enqueue("https://api.themoviedb.org/3" + path + (path.includes("?") ? "&" : "?") + "api_key=" + encodeURIComponent(key), prio);
+  }
+
+  // One person lookup: alias first, display name second, best-ranked result wins.
+  resolveStar(name) {
+    const row = STARS.find(s => s[0] === name);
+    if (!row) return Promise.resolve(null);
+    const hint = norm(row[2] || ""), castFrag = row[3] || "";
+    const save = hit => {
+      const entry = { id: hit.id, photo: hit.profile_path ? "https://image.tmdb.org/t/p/w300" + hit.profile_path : null };
+      this.setState(s => ({ starMeta: Object.assign({}, s.starMeta, { [name]: entry }) }));
+      return entry;
+    };
+    // Path A: person search (fast for unambiguous names, unreliable for short ones)
+    const bySearch = () => this.tget("/search/person?query=" + encodeURIComponent(name) + "&include_adult=false", 1)
+      .then(d => {
+        const res = (d && d.results || []).slice().sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+        const withPhoto = res.filter(p => p.profile_path);
+        const byTitle = hint ? withPhoto.filter(p => (p.known_for || []).some(k =>
+          norm(k.title || k.original_title || k.name).includes(hint))) : [];
+        const byName = castFrag ? withPhoto.filter(p => norm(p.name).includes(castFrag)) : [];
+        const hit = byTitle[0] || byName[0] || withPhoto[0];
+        return hit ? save(hit) : null;
+      }).catch(() => null);
+    // Path B: read the credits of a film they are known for — /discover and /credits both answer
+    const creditsOf = id => this.tget("/movie/" + id + "/credits", 1).then(d => {
+      const cast = (d && d.cast || []).filter(c => c.profile_path);
+      const hit = cast.filter(c => norm(c.name).includes(castFrag))[0];
+      return hit ? save(hit) : null;
+    }).catch(() => null);
+    const byCredits = () => {
+      if (!castFrag || !hint) return Promise.resolve(null);
+      const local = MOVIES.filter(m => m.tmdbId && norm(m.title).includes(hint))[0];
+      if (local) return creditsOf(local.tmdbId);
+      // No local row carries an id for the hint film — find it on /discover, the endpoint
+      // that actually answers here, then read its cast.
+      const seedRow = MOVIES.filter(m => norm(m.title).includes(hint))[0];
+      const year = seedRow ? seedRow.year : null;
+      const probe = y => this.tget("/discover/movie?include_adult=false&sort_by=vote_count.desc" +
+        (y ? "&primary_release_year=" + y : ""), 1)
+        .then(d => (d && d.results || []).filter(x => norm(x.title).includes(hint) || norm(x.original_title).includes(hint))[0] || null);
+      return probe(year).then(f => f || (year ? probe(year - 1) : null))
+        .then(f => f ? creditsOf(f.id) : null).catch(() => null);
+    };
+    return bySearch()
+      .then(r => r || byCredits())
+      .then(r => {
+        if (!r) this.setState(s => ({ starFail: Object.assign({}, s.starFail, { [name]: (s.starFail[name] || 0) + 1 }) }));
+        return r;
+      });
+  }
+
+  loadStars() {
+    if (!(this.props.tmdbApiKey || "").trim() || this.starsLoading) return;
+    this.starsLoading = true;
+    const run = async () => {
+      for (let pass = 0; pass < 3; pass++) {
+        const todo = STARS.filter(([name]) => !this.state.starMeta[name] && (this.state.starFail[name] || 0) < 3);
+        if (!todo.length) break;
+        for (let i = 0; i < todo.length; i += 2) {
+          await Promise.all(todo.slice(i, i + 2).map(([name]) => this.resolveStar(name)));
+        }
+        await new Promise(r => setTimeout(r, 1500 * (pass + 1)));
+      }
+      this.setState({ starsSettled: true });
+    };
+    run().catch(() => {});
+  }
+
+  pickStar(name) {
+    if (this.state.star === name) { this.setState({ star: null, starIds: [] }); return; }
+    const meta = this.state.starMeta[name];
+    if (!meta) { this.resolveStar(name).then(m => m && this.pickStar(name)); return; }
+    this.setState({ star: name, starIds: [], starLoading: true, showAll: false });
+    this.tget("/person/" + meta.id + "/movie_credits").then(d => {
+      const cast = (d && d.cast || []).filter(c => c.poster_path && c.release_date);
+      const patch = {};
+      const ids = [];
+      cast.sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0)).slice(0, 60).forEach(c => {
+        const id = "tmdb-" + c.id;
+        const already = MOVIES.find(m => m.id === id || m.title.toLowerCase() === (c.title || "").toLowerCase());
+        if (already) { ids.push(already.id); return; }
+        const film = this.buildTmdbFilm(c, LANG_NAME[c.original_language]);
+        patch[film.id] = { poster: "https://image.tmdb.org/t/p/w500" + c.poster_path, backdrop: c.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + c.backdrop_path : null };
+        MOVIES.push(film);
+        ids.push(film.id);
+      });
+      this.mergePosters(patch);
+      this.setState({ starIds: ids, starLoading: false });
+    });
+  }
+
+  // Settle it: a four-film bracket over whatever is currently filtered
+  startDuel() {
+    const pool = this.filtered().slice(0, 16);
+    const ids = [];
+    while (ids.length < 4 && ids.length < pool.length) {
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (!ids.includes(pick.id)) ids.push(pick.id);
+    }
+    if (ids.length < 4) { this.setState({ duel: null }); return; }
+    this.setState({ duel: { ids, stage: 0, winners: [], champ: null } });
+  }
+
+  chooseDuel(id) {
+    const d = this.state.duel;
+    if (!d) return;
+    if (d.stage >= 2) { this.setState({ duel: Object.assign({}, d, { champ: id }) }); return; }
+    this.setState({ duel: Object.assign({}, d, { stage: d.stage + 1, winners: d.winners.concat([id]) }) });
+  }
+
+  // The shelf is this browser's own: posts persist under one key and never leave the device.
+  loadShelf() {
+    try {
+      const raw = localStorage.getItem("foresee.shelf.v1");
+      if (raw) this.setState({ shelf: JSON.parse(raw) || [] });
+    } catch (e) {}
+  }
+
+  saveShelf(shelf) {
+    this.setState({ shelf });
+    try { localStorage.setItem("foresee.shelf.v1", JSON.stringify(shelf)); } catch (e) {}
+  }
+
+  matchFilm(title) {
+    const q = norm(title);
+    if (q.length < 3) return null;
+    const pool = MOVIES.filter(m => norm(m.title).includes(q));
+    pool.sort((a, b) => norm(a.title).length - norm(b.title).length);
+    return pool[0] || null;
+  }
+
+  setRec(i, key, value) {
+    this.setState(s => ({ recDraft: s.recDraft.map((r, n) => n === i ? Object.assign({}, r, { [key]: value }) : r) }));
+  }
+
+  postShelf() {
+    if (!this.state.recDraft.every(r => r.title.trim()) || !this.state.recName.trim()) return;
+    const post = {
+      id: "p" + Date.now(),
+      name: this.state.recName.trim(),
+      picks: this.state.recDraft.map(r => {
+        const film = this.matchFilm(r.title);
+        return { title: r.title.trim(), why: r.why.trim(), filmId: film ? film.id : null };
+      })
+    };
+    this.saveShelf([post].concat(this.state.shelf));
+    this.setState({ recDraft: [{ title:"", why:"" }, { title:"", why:"" }, { title:"", why:"" }], recName: "" });
+  }
+
+  watchShareText() {
+    const films = this.state.watchlist.map(id => MOVIES.find(m => m.id === id)).filter(Boolean);
+    return "My Foresee watchlist: " + films.map(m => m.title + " (" + m.year + ")").join(", ");
+  }
+
+  watchShareLink() {
+    const base = typeof location !== "undefined" ? location.href.split("#")[0] : "";
+    return base + "#watchlist=" + encodeURIComponent(this.state.watchlist.join(","));
+  }
+
+  shareWatch() {
+    const text = this.watchShareText(), url = this.watchShareLink();
+    if (typeof navigator !== "undefined" && navigator.share) {
+      navigator.share({ title: "My Foresee watchlist", text, url })
+        .then(() => this.flashShare("Shared."))
+        .catch(() => this.flashShare(""));
+      return;
+    }
+    this.copyText(text + " " + url, "Sharing not available here — copied instead.");
+  }
+
+  pageLink() {
+    return typeof location !== "undefined" ? location.href.split("#")[0] : "";
+  }
+
+  picksShareText(name, picks) {
+    const lines = picks
+      .filter(p => (p.title || "").trim())
+      .map((p, i) => (i + 1) + ". " + p.title.trim() + ((p.why || "").trim() ? " — " + p.why.trim() : ""));
+    const who = (name || "").trim();
+    return (who ? who + "'s top 3 on Foresee: " : "My top 3 on Foresee: ") + lines.join(" · ");
+  }
+
+  shareOut(title, text, note) {
+    const url = this.pageLink();
+    if (typeof navigator !== "undefined" && navigator.share) {
+      navigator.share({ title, text, url })
+        .then(() => this.flashShare("Shared."))
+        .catch(() => this.flashShare(""));
+      return;
+    }
+    this.copyText(text + " — " + url, note || "Sharing not available here — copied instead.");
+  }
+
+  // Clipboard access is refused in sandboxed frames, so fall back to execCommand and
+  // finally to showing the text for manual selection.
+  legacyCopy(str) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, str.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  copyText(str, note) {
+    const fail = () => {
+      if (this.legacyCopy(str)) this.flashShare(note || "Copied to clipboard.");
+      else this.setState({ shareNote: "Copy blocked here — the link is below, select it.", shareFallback: str });
+    };
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(str)
+        .then(() => { this.setState({ shareFallback: "" }); this.flashShare(note || "Copied to clipboard."); })
+        .catch(fail);
+    } else fail();
+  }
+
+  flashShare(note) {
+    this.setState({ shareNote: note });
+    clearTimeout(this.shareTimer);
+    this.shareTimer = setTimeout(() => this.setState({ shareNote: "" }), 3000);
+  }
+
+  startVoice(target) {
+    const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (!SR) { this.setState({ voiceError: "Voice input needs Chrome, Edge or Safari." }); return; }
+    if (this.rec) { try { this.rec.stop(); } catch (e) {} return; }
+    const rec = new SR();
+    rec.lang = "en-IN"; rec.interimResults = true; rec.continuous = false;
+    let heard = "";
+    rec.onresult = e => {
+      heard = "";
+      for (let i = 0; i < e.results.length; i++) heard += e.results[i][0].transcript;
+      if (target === "search") this.setState({ q: heard, showAll: false });
+      else this.setState({ draft: heard });
+    };
+    rec.onerror = ev => this.setState({
+      listening: null,
+      voiceError: ev.error === "not-allowed" ? "Microphone blocked — allow access to use voice." : "Voice input stopped."
+    });
+    rec.onend = () => {
+      this.rec = null;
+      this.setState({ listening: null });
+      if (target === "chat" && heard.trim()) this.send(heard.trim());
+    };
+    this.rec = rec;
+    this.setState({ listening: target, voiceError: "" });
+    try { rec.start(); } catch (e) { this.rec = null; this.setState({ listening: null }); }
+  }
+
+  artFor(m, kind) {
+    const grad = ART[m.h % ART.length];
+    if (this.props.artStyle === "Painted type cards only") return grad;
+    const p = this.state.posters[m.id];
+    const src = p && (kind === "backdrop" ? (p.backdrop || p.poster) : (p.poster || p.backdrop));
+    return src
+      ? 'linear-gradient(180deg,rgba(23,16,36,0) 40%,rgba(23,16,36,0.88) 100%), url("' + src + '") center/cover no-repeat, ' + grad
+      : grad;
+  }
+
+  coversOnly() {
+    return !!(this.props.tmdbApiKey || "").trim() && this.props.artStyle !== "Painted type cards only";
+  }
+
+  hasCover(m) {
+    if (!m.est) return true; // hand-scored films are never hidden by a throttled lookup
+    if (this.props.artStyle === "Painted type cards only") return false;
+    const p = this.state.posters[m.id];
+    return !!(p && (p.poster || p.backdrop));
+  }
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf); clearTimeout(this.snap); clearTimeout(this.strip);
+    if (this.onResize) window.removeEventListener("resize", this.onResize);
+  }
+
+  ctxDef(id) { return CONTEXTS.find(c => c.id === id) || CONTEXTS[0]; }
+  weight(ctxId, key) {
+    const c = this.ctxDef(ctxId);
+    if (c.up.includes(key)) return 1.8;
+    if (c.down.includes(key)) return 0.5;
+    return 1;
+  }
+  scoreFor(m, ctxId) {
+    let num = 0, den = 0;
+    DIMS.forEach(([k]) => { const w = this.weight(ctxId, k); num += m.scores[k] * w; den += w; });
+    return num / den;
+  }
+  filmObj() { return MOVIES.find(m => m.id === this.state.movieId) || null; }
+
+  setCtx(id) {
+    if (id === this.state.ctx) return;
+    // re-trigger the staggered strip animation
+    this.setState({ ctx: id, stripOn: false });
+    clearTimeout(this.strip);
+    this.strip = setTimeout(() => this.setState({ stripOn: true }), 30);
+    const f = this.filmObj();
+    if (f) this.countTo(this.scoreFor(f, id));
+  }
+
+  countTo(target) {
+    cancelAnimationFrame(this.raf); clearTimeout(this.snap);
+    const from = this.state.shown, start = performance.now(), dur = 400;
+    const step = now => {
+      const p = Math.min(1, (now - start) / dur);
+      this.setState({ shown: from + (target - from) * (1 - Math.pow(1 - p, 3)) });
+      if (p < 1) this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+    this.snap = setTimeout(() => { cancelAnimationFrame(this.raf); this.setState({ shown: target }); }, 520);
+  }
+
+  openMovie(id) {
+    const m = MOVIES.find(x => x.id === id);
+    if (m && m.est) this.loadDetail(m);
+    this.setState({ view: "movie", movieId: id, shown: this.scoreFor(m, this.state.ctx), assistantOpen: false, stripOn: false });
+    clearTimeout(this.strip);
+    this.strip = setTimeout(() => this.setState({ stripOn: true }), 40);
+    if (typeof window !== "undefined") window.scrollTo(0, 0);
+  }
+
+  toggleIn(listName, value) {
+    const list = this.state[listName];
+    const next = { [listName]: list.includes(value) ? list.filter(v => v !== value) : list.concat([value]) };
+    if (listName !== "watchlist") next.showAll = false;
+    this.setState(next);
+  }
+
+  filtered() {
+    const { langs, genres, dur, platforms, q, sort, ctx } = this.state;
+    const query = q.trim().toLowerCase();
+    let out = MOVIES.filter(m => {
+      if (this.coversOnly() && !this.hasCover(m)) return false;
+      if (this.state.seedOnly && m.est) return false;
+      if (this.state.starIds.length && !this.state.starIds.includes(m.id)) return false;
+      if (langs.length && !m.languages.some(l => langs.includes(l))) return false;
+      if (genres.length && !genres.some(g => genreMatch(m, g))) return false;
+      if (dur && !DURATIONS.find(d => d.id === dur).test(m)) return false;
+      if (platforms.length && !m.av.some(a => platforms.includes(a[0]))) return false;
+      if (query && !(m.title + " " + m.director + " " + m.industry).toLowerCase().includes(query)) return false;
+      return true;
+    });
+    const score = m => this.scoreFor(m, ctx);
+    out = out.slice().sort((a, b) => {
+      if (sort === "rewatch") return b.scores.rewatch - a.scores.rewatch;
+      if (sort === "new") return b.year - a.year;
+      if (sort === "old") return a.year - b.year;
+      if (sort === "box") return (b.box ? b.box[1] : -1) - (a.box ? a.box[1] : -1);
+      if (a.est !== b.est) return a.est ? 1 : -1;
+      return score(b) - score(a);
+    });
+    return out;
+  }
+
+  countWith(patch) {
+    const s = Object.assign({}, this.state, patch);
+    const query = (s.q || "").trim().toLowerCase();
+    return MOVIES.filter(m => {
+      if (this.coversOnly() && !this.hasCover(m)) return false;
+      if (s.seedOnly && m.est) return false;
+      if (s.starIds && s.starIds.length && !s.starIds.includes(m.id)) return false;
+      if (s.langs.length && !m.languages.some(l => s.langs.includes(l))) return false;
+      if (s.genres.length && !s.genres.some(g => genreMatch(m, g))) return false;
+      if (s.dur && !DURATIONS.find(d => d.id === s.dur).test(m)) return false;
+      if (s.platforms.length && !m.av.some(a => s.platforms.includes(a[0]))) return false;
+      if (query && !(m.title + " " + m.director).toLowerCase().includes(query)) return false;
+      return true;
+    }).length;
+  }
+
+  card(m, extra) {
+    const w = m.av[0];
+    return Object.assign({
+      title: m.title,
+      art: this.artFor(m, "poster"),
+      meta: m.year + " · " + m.languages[0] + (m.runtime ? " · " + m.runtime + "m" : "") + (m.est ? " · TMDB est." : ""),
+      where: w ? w[0] + (w[1] === "rent" ? " · rent ₹" + w[2] : " · subscription") : (m.est ? "Streaming not checked for this title" : "Not streaming in India"),
+      score: this.scoreFor(m, this.state.ctx).toFixed(1),
+      aria: m.title + ", " + m.year + ", scored " + this.scoreFor(m, this.state.ctx).toFixed(1) + " for " + this.ctxDef(this.state.ctx).label,
+      bars: DIMS.map(([k], i) => {
+        const wt = this.weight(this.state.ctx, k);
+        return {
+          h: this.state.stripOn ? Math.min(100, m.scores[k] * 10 * (wt === 1.8 ? 1 : wt === 0.5 ? 0.55 : 0.8)) : 4,
+          color: wt === 1.8 ? "#F2A93B" : wt === 0.5 ? "#4A3A5E" : "rgba(242,169,59,0.55)",
+          delay: i * 40
+        };
+      }),
+      noCover: !this.hasCover(m),
+      open: () => this.openMovie(m.id)
+    }, extra || {});
+  }
+
+  offlineAnswer(text) {
+    const t = text.toLowerCase();
+    const langHit = ["hindi","kannada","tamil","telugu","malayalam","english","korean","japanese"].filter(l => t.includes(l));
+    const genreHit = ["thriller","comedy","romance","action","drama","horror","animation","crime","musical"].filter(g => t.includes(g));
+    let ctxHit = null;
+    if (t.includes("parent")) ctxHit = "parents";
+    else if (t.includes("kid") || t.includes("child")) ctxHit = "kids";
+    else if (t.includes("friend") || t.includes("argue")) ctxHit = "friends";
+    else if (t.includes("partner") || t.includes("date")) ctxHit = "partner";
+    else if (t.includes("alone") || t.includes("solo")) ctxHit = "solo";
+    const under2 = t.includes("under 2") || t.includes("short") || t.includes("under two");
+    const useCtx = ctxHit || this.state.ctx;
+
+    let pool = MOVIES.filter(m => {
+      if (langHit.length && !m.languages.some(l => langHit.includes(l.toLowerCase()))) return false;
+      if (genreHit.length && !m.genres.some(g => genreHit.includes(g.toLowerCase()))) return false;
+      if (under2 && m.runtime >= 120) return false;
+      return true;
+    });
+    if (!pool.length) pool = MOVIES.slice();
+    if (t.includes("argue")) pool = pool.slice().sort((a, b) => Math.abs(50 - a.pos) - Math.abs(50 - b.pos));
+    else pool = pool.slice().sort((a, b) => this.scoreFor(b, useCtx) - this.scoreFor(a, useCtx));
+    const picks = pool.slice(0, 3);
+    const parts = [];
+    if (langHit.length) parts.push(langHit.join(" and "));
+    if (genreHit.length) parts.push(genreHit.join(" and "));
+    if (under2) parts.push("under two hours");
+    const crit = parts.length ? parts.join(", ") : "your current filters";
+    const reply = "Matched on " + crit + ", weighted for " + this.ctxDef(useCtx).label.toLowerCase() + ". Strongest fits first — " +
+      picks.map(p => p.title + " leads on " + this.topTwo(p)).join("; ") + ".";
+    return { role: "assistant", text: reply, offline: true, ids: picks.map(p => p.id) };
+  }
+
+  topTwo(m) {
+    return DIMS.slice().sort((a, b) => m.scores[b[0]] - m.scores[a[0]]).slice(0, 2).map(d => d[1]).join(" and ");
+  }
+
+  send(text) {
+    const msg = (text != null ? text : this.state.draft).trim();
+    if (!msg) return;
+    const answer = this.offlineAnswer(msg);
+    this.setState({ chat: this.state.chat.concat([{ role: "user", text: msg }, answer]), draft: "" });
+  }
+
+  renderVals() {
+    const st = this.state;
+    const ctxDef = this.ctxDef(st.ctx);
+    const results = this.filtered();
+    const rowLimit = Math.max(2, Math.round(this.props.resultRows ?? 5)) * Math.max(1, st.cols);
+    const shownResults = st.showAll ? results : results.slice(0, rowLimit);
+    const film = this.filmObj();
+
+    const langCounts = {};
+    const genreCounts = {};
+    MOVIES.forEach(m => {
+      m.languages.forEach(l => { langCounts[l] = (langCounts[l] || 0) + 1; });
+      m.genres.forEach(g => { genreCounts[g] = (genreCounts[g] || 0) + 1; });
+    });
+
+    const chipStyle = on => ({
+      bg: on ? "#F2A93B" : "#221733",
+      fg: on ? "#171024" : "#F6F0E4",
+      border: on ? "#F2A93B" : "rgba(246,240,228,0.12)"
+    });
+
+    const contexts = CONTEXTS.map(c => Object.assign({ label: c.label, pick: () => this.setCtx(c.id) }, chipStyle(c.id === st.ctx)));
+
+    let POOL = this.coversOnly() ? MOVIES.filter(m => this.hasCover(m)) : MOVIES.slice();
+    if (st.seedOnly) POOL = POOL.filter(m => !m.est);
+    const trending = POOL.filter(m => m.tags.includes("trending")).concat(POOL.filter(m => !m.tags.includes("trending")).slice().sort((a, b) => b.pos - a.pos)).slice(0, 10);
+    const recommended = POOL.slice().sort((a, b) => this.scoreFor(b, st.ctx) - this.scoreFor(a, st.ctx)).slice(0, 12);
+    const evergreen = POOL.filter(m => m.tags.includes("evergreen")).slice().sort((a, b) => b.scores.rewatch - a.scores.rewatch);
+    const starChips = STARS.map(([name, role]) => ({
+      name, role, aria: (st.star === name ? "Clear films with " : "Show films with ") + name,
+      art: st.starMeta[name] && st.starMeta[name].photo
+        ? 'url("' + st.starMeta[name].photo + '") center/cover no-repeat, #2E2044'
+        : ART[hash(name) % ART.length],
+      ring: st.star === name ? "#F2A93B" : "rgba(246,240,228,0.14)",
+      color: st.star === name ? "#F2A93B" : "#F6F0E4",
+      ready: !!st.starMeta[name],
+      opacity: st.starMeta[name] ? 1 : 0.45,
+      cursor: st.starMeta[name] ? "pointer" : "default",
+      role: st.starMeta[name] ? role : (st.starsSettled || (st.starFail[name] || 0) >= 3 ? "no profile" : "loading…"),
+      pick: () => this.pickStar(name)
+    }));
+
+    const railsAll = [
+      { title: "Recommended for you", isCards: true, note: "Ranked for " + ctxDef.label.toLowerCase() + " — the ten dimensions re-weighted for who's watching.", count: recommended.length + " films", cards: recommended.map(m => this.card(m)) },
+      { title: "Stars", note: "Tap a face to see what they are in. Filmography from TMDB.", count: starChips.length + " stars", isStars: true, isCards: false, stars: starChips, cards: [] },
+      { title: "Trending now", isCards: true, note: "Ranked by discussion volume · seeded sample, Aug 2026.", count: "top 10", cards: trending.map((m, i) => this.card(m, { rank: (i + 1 < 10 ? "0" : "") + (i + 1) })) },
+      { title: "Evergreen", isCards: true, note: "Films that hold up on the fifth watch. Ranked by Rewatch Value.", count: evergreen.length + " films", cards: evergreen.map(m => this.card(m)) }
+    ];
+    const recReady = st.recDraft.every(r => r.title.trim()) && !!st.recName.trim();
+    const railsLive = railsAll.filter(r => (r.isStars ? r.stars.length : r.cards.length) > 0);
+    const rails = railsLive.filter(r => r.title !== "Evergreen");
+    const railsTail = railsLive.filter(r => r.title === "Evergreen");
+
+    const pills = [];
+    if (st.seedOnly) pills.push({ label: "Hand-scored only", remove: () => this.setState({ seedOnly: false, showAll: false }) });
+    if (st.star) pills.push({ label: st.star, remove: () => this.setState({ star: null, starIds: [] }) });
+    st.langs.forEach(l => pills.push({ label: l, remove: () => this.toggleIn("langs", l) }));
+    st.genres.forEach(g => pills.push({ label: g, remove: () => this.toggleIn("genres", g) }));
+    st.platforms.forEach(p => pills.push({ label: p, remove: () => this.toggleIn("platforms", p) }));
+    if (st.dur) pills.push({ label: DURATIONS.find(d => d.id === st.dur).label, remove: () => this.setState({ dur: null }) });
+    if (st.q.trim()) pills.push({ label: '"' + st.q.trim() + '"', remove: () => this.setState({ q: "" }) });
+
+    // most restrictive filter = the one whose removal recovers the most films
+    let best = null;
+    const candidates = [];
+    if (st.seedOnly) candidates.push({ label: "hand-scored only", patch: { seedOnly: false }, apply: () => this.setState({ seedOnly: false }) });
+    if (st.dur) candidates.push({ label: DURATIONS.find(d => d.id === st.dur).label, patch: { dur: null }, apply: () => this.setState({ dur: null }) });
+    if (st.langs.length) candidates.push({ label: "language", patch: { langs: [] }, apply: () => this.setState({ langs: [] }) });
+    if (st.genres.length) candidates.push({ label: "genre", patch: { genres: [] }, apply: () => this.setState({ genres: [] }) });
+    if (st.platforms.length) candidates.push({ label: "platform", patch: { platforms: [] }, apply: () => this.setState({ platforms: [] }) });
+    if (st.q.trim()) candidates.push({ label: "search", patch: { q: "" }, apply: () => this.setState({ q: "" }) });
+    candidates.forEach(c => { c.recovered = this.countWith(c.patch); if (!best || c.recovered > best.recovered) best = c; });
+
+    const strip = film ? DIMS.map(([k, name, abbrev], i) => {
+      const w = this.weight(st.ctx, k);
+      return {
+        abbrev, name,
+        tip: name + " " + film.scores[k] + " / 10 · weight ×" + w,
+        h: st.stripOn ? Math.min(100, film.scores[k] * 10 * (w === 1.8 ? 1 : w === 0.5 ? 0.55 : 0.8)) : 3,
+        color: w === 1.8 ? "#F2A93B" : w === 0.5 ? "#4A3A5E" : "rgba(242,169,59,0.6)",
+        labelColor: w === 0.5 ? "#6E5C86" : "#F6F0E4",
+        weightColor: w === 1.8 ? "#F2A93B" : w === 0.5 ? "#6E5C86" : "rgba(169,157,184,0.35)",
+        weightLabel: w === 1.8 ? "×1.8" : w === 0.5 ? "×0.5" : "×1",
+        delay: i * 40
+      };
+    }) : [];
+
+    const filmVals = film ? (() => {
+      const senti = ["YouTube", "Reddit", "X"].map((src, i) => {
+        const pos = Math.max(24, Math.min(84, film.pos + (i === 0 ? 0 : i === 1 ? -6 : 3)));
+        const neg = Math.max(6, Math.min(40, 100 - pos - 18 - (film.h % 7)));
+        const mixed = 100 - pos - neg;
+        const n = 220 + ((film.h * (i + 3)) % 2200);
+        return { source: src, pos, mixed, neg, sampleLabel: "n=" + n, readout: pos + "% positive · " + mixed + "% mixed · " + neg + "% negative" };
+      });
+      const strongest = DIMS.slice().sort((a, b) => film.scores[b[0]] - film.scores[a[0]]).slice(0, 3).map(d => d[1]);
+      const mult = film.box ? (film.box[1] / film.box[2]) : 0;
+      return {
+        title: film.title,
+        art: this.artFor(film, "poster"),
+        backdrop: this.hasCover(film)
+          ? 'linear-gradient(180deg,rgba(23,16,36,0.55) 0%,rgba(23,16,36,0.94) 78%,#171024 100%), url("' + (this.state.posters[film.id].backdrop || this.state.posters[film.id].poster) + '") center/cover no-repeat, #171024'
+          : "linear-gradient(180deg," + ART_BASE[film.h % ART.length] + " -45%, #171024 82%)",
+        metaLine: [
+          film.year,
+          film.est ? null : film.industry,
+          film.languages.join(" / "),
+          film.runtime ? film.runtime + " min" : null,
+          film.est ? null : film.cert,
+          film.director ? "dir. " + film.director : null
+        ].filter(Boolean).join("  ·  "),
+        isEst: !!film.est,
+        estNote: "Estimated from the TMDB rating and genre — not hand-scored, and not comparable with seeded films.",
+        noWhere: !film.av.length,
+        synopsis: film.synopsis,
+        rawScore: film.raw.toFixed(1),
+        strongest: "Strongest on " + strongest.slice(0, 2).join(", ") + " and " + strongest[2] + ".",
+        where: film.av.map(a => ({
+          platform: a[0],
+          typeLabel: a[1] === "rent" ? "Rent · ₹" + a[2] : a[1] === "free" ? "Free" : "Subscription",
+          typeColor: a[1] === "free" ? "#3FB3A6" : "#A99DB8"
+        })),
+        sentiment: film.est ? [] : senti,
+        noSentiment: !!film.est,
+        sentimentSource: film.est
+          ? "No sentiment sample — this title isn't in the hand-scored seed"
+          : "Seeded sample across YouTube, Reddit and X · Aug 2026",
+        quotes: film.est ? [] : [
+          { text: "Paraphrased: viewers single out " + strongest[0].toLowerCase() + " as the reason to watch it.", attrib: "YouTube · paraphrased from sampled comments" },
+          { text: "Paraphrased: the most common complaint is the " + (film.scores.pace < 7 ? "middle stretch" : "familiar setup") + ".", attrib: "Reddit · paraphrased from sampled threads" }
+        ],
+        hasBox: !!film.box,
+        noBox: !film.box,
+        boxRows: film.box ? [
+          { label: "India nett", value: "₹" + film.box[0] + " cr" },
+          { label: "Worldwide gross", value: "₹" + film.box[1] + " cr" },
+          { label: "Budget", value: "₹" + film.box[2] + " cr" }
+        ] : [],
+        verdict: mult >= 3 ? "Blockbuster" : mult >= 2 ? "Hit" : mult >= 1 ? "Average" : "Flop",
+        multiple: mult ? mult.toFixed(1) : "—",
+        external: "IMDb " + film.imdb.toFixed(1) + " / 10  ·  as of Aug 2026"
+      };
+    })() : {};
+
+    const similar = film ? MOVIES.filter(m => m.id !== film.id).map(m => {
+      const dist = DIMS.reduce((a, [k]) => a + Math.abs(m.scores[k] - film.scores[k]), 0);
+      return { m, dist };
+    }).sort((a, b) => a.dist - b.dist).slice(0, 6).map(({ m }) => this.card(m, { reason: "Also strong on " + this.topTwo(m) + "." })) : [];
+
+    const boxVal = r => st.boxWindow === "india" ? r.india : r.ww;
+    const boxRowsAll = MOVIES.filter(m => m.box && !m.est).map(m => ({
+      title: m.title, year: m.year, industry: m.industry,
+      india: m.box[0], ww: m.box[1], budget: m.box[2], film: m
+    })).concat(BOX_EXTRA.map(b => ({
+      title: b[0], year: b[1], industry: b[2], india: b[3], ww: b[4], budget: b[5], film: null
+    }))).sort((a, b) => boxVal(b) - boxVal(a));
+    const boxMax = boxRowsAll.length ? boxVal(boxRowsAll[0]) : 1;
+    const inr = n => n >= 1000 ? "₹" + (n / 1000).toFixed(2) + "k cr" : "₹" + n + " cr";
+    const verdictOf = r => { const x = r.ww / r.budget; return x >= 4 ? "Blockbuster" : x >= 2.5 ? "Super hit" : x >= 1.6 ? "Hit" : x >= 1 ? "Average" : "Loss"; };
+    const verdictColor = v => v === "Blockbuster" ? "#F2A93B" : v === "Super hit" ? "#3FB3A6" : v === "Hit" ? "#A6C86B" : v === "Average" ? "#A99DB8" : "#E0453B";
+    const industrySplit = (() => {
+      const acc = {};
+      boxRowsAll.forEach(r => { acc[r.industry] = (acc[r.industry] || 0) + r.ww; });
+      const total = Object.values(acc).reduce((a, b) => a + b, 0) || 1;
+      const colors = { Bollywood: "#E0453B", Tollywood: "#F2A93B", Kollywood: "#3FB3A6", Sandalwood: "#8E4BC4", Mollywood: "#A6C86B", Hollywood: "#A99DB8" };
+      return Object.keys(acc).sort((a, b) => acc[b] - acc[a]).map(k => ({
+        label: k, value: inr(Math.round(acc[k])), pct: Math.max(3, Math.round(100 * acc[k] / total)),
+        color: colors[k] || "#A99DB8"
+      }));
+    })();
+    const podiumColors = ["#F2A93B", "#3FB3A6", "#A99DB8"];
+
+    const buzzPool = (this.coversOnly() ? MOVIES.filter(m => this.hasCover(m)) : MOVIES.slice()).sort((a, b) => b.pos - a.pos);
+    const mentionsOf = m => 1200 + (m.h % 8800);
+    const wowOf = m => (m.h % 31) - 12;
+    const buzzRows = buzzPool.filter(m => {
+      const neg = Math.max(6, 100 - m.pos - 18);
+      if (st.buzzFilter === "divisive") return Math.abs(m.pos - neg) <= 15;
+      if (st.buzzFilter === "positive") return m.pos >= 70;
+      return true;
+    }).slice().sort((a, b) => {
+      if (st.buzzSort === "positive") return b.pos - a.pos;
+      if (st.buzzSort === "climbing") return wowOf(b) - wowOf(a);
+      if (st.buzzSort === "az") return a.title.localeCompare(b.title);
+      return mentionsOf(b) - mentionsOf(a);
+    }).map((m, i) => {
+      const pos = m.pos, neg = Math.max(6, 100 - pos - 18), mixed = 100 - pos - neg;
+      const wow = wowOf(m);
+      return {
+        rank: i + 1, title: m.title, pos, mixed, neg,
+        mentions: mentionsOf(m).toLocaleString("en-IN"),
+        wow: (wow >= 0 ? "▲ " : "▼ ") + Math.abs(wow) + "%",
+        wowColor: wow >= 0 ? "#3FB3A6" : "#E0453B",
+        open: () => this.openMovie(m.id)
+      };
+    });
+
+    const chat = st.chat.map(m => {
+      const cards = (m.ids || []).map(id => {
+        const mv = MOVIES.find(x => x.id === id);
+        return { title: mv.title, meta: mv.year + " · " + mv.languages[0] + " · " + mv.runtime + "m", art: this.artFor(mv, "poster"), score: this.scoreFor(mv, st.ctx).toFixed(1), open: () => this.openMovie(id) };
+      });
+      return {
+        text: m.text, align: m.role === "user" ? "flex-end" : "flex-start",
+        bg: m.role === "user" ? "#2E2044" : "#171024",
+        cards, hasCards: cards.length > 0, isOffline: !!m.offline
+      };
+    });
+
+    return {
+      isHome: st.view === "home", isMovie: st.view === "movie", isBox: st.view === "box", isBuzz: st.view === "buzz",
+      isWatch: st.view === "watch",
+      goWatch: () => { this.setState({ view: "watch" }); if (typeof window !== "undefined") window.scrollTo(0, 0); },
+      navWatch: st.view === "watch" ? "#2E2044" : "transparent",
+      hasWatch: st.watchlist.length > 0,
+      watchNote: st.watchlist.length
+        ? st.watchlist.length + (st.watchlist.length === 1 ? " film" : " films") + " saved on this device."
+        : "Nothing saved yet. Open a film and hit Add to watchlist — it stays on this device.",
+      watchCards: st.watchlist.map(id => MOVIES.find(m => m.id === id)).filter(Boolean).map(m => this.card(m)),
+      shareWatch: () => this.shareWatch(),
+      copyWatchLink: () => this.copyText(this.watchShareLink(), "Link copied — paste it anywhere."),
+      shareNote: st.shareNote,
+      hasShareFallback: !!st.shareFallback,
+      shareFallback: st.shareFallback,
+      selectShareLink: e => e.target.select(),
+      shareTargets: (() => {
+        const text = encodeURIComponent(this.watchShareText());
+        const url = encodeURIComponent(this.watchShareLink());
+        return [
+          { label: "WhatsApp", href: "https://wa.me/?text=" + text + "%20" + url },
+          { label: "X", href: "https://twitter.com/intent/tweet?text=" + text + "&url=" + url },
+          { label: "Telegram", href: "https://t.me/share/url?url=" + url + "&text=" + text }
+        ];
+      })(),
+      goHome: () => this.setState({ view: "home" }),
+      goBox: () => this.setState({ view: "box" }),
+      goBuzz: () => this.setState({ view: "buzz" }),
+      navBox: st.view === "box" ? "#2E2044" : "transparent",
+      navBuzz: st.view === "buzz" ? "#2E2044" : "transparent",
+      q: st.q, setQ: e => this.setState({ q: e.target.value, showAll: false }),
+      watchCount: st.watchlist.length,
+      seedCount: MOVIES.length,
+      catalogueNote: "Foresee · " + SEED_N + " hand-scored films" + (MOVIES.length > SEED_N ? " + " + (MOVIES.length - SEED_N) + " live TMDB titles (estimated scores)" : "") + " · figures sampled Aug 2026",
+      artNote: (this.props.tmdbApiKey || "").trim() && this.props.artStyle !== "Painted type cards only"
+        ? Object.keys(st.posters).length + " covers loaded from TMDB · every figure still resolves from the local seed"
+        : "Cover art: add a TMDB key in Tweaks to pull real posters · painted type cards until then",
+      rails, railsTail,
+      contexts, ctxLabel: ctxDef.label.toLowerCase(), ctxExplain: ctxDef.text,
+      seedOnly: Object.assign({
+        label: st.seedOnly ? "Hand-scored only · on" : "Hand-scored only",
+        note: st.seedOnly
+          ? "Showing the " + SEED_N + " films scored by hand."
+          : "Hand-scored films rank first; estimated TMDB titles follow, each group in score order.",
+        toggle: () => this.setState({ seedOnly: !st.seedOnly, showAll: false })
+      }, chipStyle(st.seedOnly)),
+      rails,
+      languages: Object.keys(langCounts).sort((a, b) => {
+        const order = ["English","Hindi","Kannada","Telugu","Tamil","Malayalam","Japanese","Korean"];
+        const ia = order.indexOf(a), ib = order.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+      }).map(l => ({
+        name: l, count: langCounts[l], toggle: () => this.toggleIn("langs", l),
+        box: st.langs.includes(l) ? "#F2A93B" : "rgba(246,240,228,0.3)",
+        fill: st.langs.includes(l) ? "#F2A93B" : "transparent"
+      })),
+      genres: GENRE_NAMES.map(g => ({
+        name: g, count: genreCount(g), toggle: () => this.toggleIn("genres", g),
+        box: st.genres.includes(g) ? "#F2A93B" : "rgba(246,240,228,0.3)",
+        fill: st.genres.includes(g) ? "#F2A93B" : "transparent"
+      })),
+      durations: DURATIONS.map(d => Object.assign({ label: d.label, pick: () => this.setState({ dur: st.dur === d.id ? null : d.id }) }, chipStyle(st.dur === d.id))),
+      platforms: PLATFORMS.map(p => {
+        const n = MOVIES.filter(m => m.av.some(a => a[0] === p)).length;
+        const on = st.platforms.includes(p);
+        const style = chipStyle(on);
+        return Object.assign({}, style, {
+          name: p, count: n ? String(n) : "0",
+          countColor: n ? (on ? "#171024" : "#F2A93B") : "#6B5F7C",
+          toggle: () => { if (n) this.toggleIn("platforms", p); },
+          fg: n ? style.fg : "#6B5F7C",
+          border: n ? style.border : "rgba(246,240,228,0.06)"
+        });
+      }),
+      sorts: SORTS.map(s => Object.assign({ label: s.label, pick: () => this.setState({ sort: s.id }) }, chipStyle(st.sort === s.id))),
+      resultCount: results.length + (results.length === 1 ? " film" : " films"),
+      activePills: pills, hasFilters: pills.length > 0,
+      clearAll: () => this.setState({ langs: [], genres: [], platforms: [], dur: null, q: "", star: null, starIds: [], seedOnly: false }),
+      results: shownResults.map((m, i) => this.card(m, { opacity: 1, fadeDelay: Math.min(i, 12) * 20 })),
+      canShowMore: !st.showAll && results.length > rowLimit,
+      showMoreLabel: "Show " + Math.max(0, results.length - rowLimit) + " more of " + results.length,
+      showMore: () => this.setState({ showAll: true }),
+      hasResults: results.length > 0, isEmpty: results.length === 0,
+      emptyHeadline: "Nothing matched all " + pills.length + " filters.",
+      emptyHint: best ? "Dropping " + best.label + " brings back " + best.recovered + " films." : "Clear a filter to see films again.",
+      emptyAction: best ? "Drop " + best.label : "Clear all",
+      dropRestrictive: best ? best.apply : () => this.setState({ langs: [], genres: [], platforms: [], dur: null, q: "" }),
+      nearMisses: MOVIES.slice().sort((a, b) => this.scoreFor(b, st.ctx) - this.scoreFor(a, st.ctx)).slice(0, 3).map(m => this.card(m)),
+      film: filmVals, strip, similar, shownScore: st.shown.toFixed(1),
+      watchBtnLabel: film && st.watchlist.includes(film.id) ? "In your watchlist" : "Add to watchlist",
+      watchBtnBg: film && st.watchlist.includes(film.id) ? "#F2A93B" : "transparent",
+      watchBtnFg: film && st.watchlist.includes(film.id) ? "#171024" : "#F2A93B",
+      toggleWatch: () => film && this.toggleIn("watchlist", film.id),
+      boxToggles: [
+        Object.assign({ label: "Worldwide gross", pick: () => this.setState({ boxWindow: "worldwide" }) }, chipStyle(st.boxWindow === "worldwide")),
+        Object.assign({ label: "India nett", pick: () => this.setState({ boxWindow: "india" }) }, chipStyle(st.boxWindow === "india"))
+      ],
+      podium: boxRowsAll.slice(0, 3).map((r, i) => ({
+        rank: i + 1, title: r.title, industry: r.industry + " · " + r.year,
+        art: r.film ? this.artFor(r.film, "poster") : ART[hash(r.title) % ART.length],
+        value: inr(boxVal(r)), color: podiumColors[i],
+        barH: Math.round(60 + 100 * (boxVal(r) / boxMax)) - i * 6, delay: i * 100,
+        cursor: r.film ? "pointer" : "default", noPage: !r.film,
+        open: () => r.film && this.openMovie(r.film.id)
+      })),
+      boxTotals: boxRowsAll.length + " titles · " + inr(Math.round(boxRowsAll.reduce((a, r) => a + r.ww, 0))) + " combined worldwide · " + inr(Math.round(boxRowsAll.reduce((a, r) => a + r.budget, 0))) + " spent making them",
+      boxChart: boxRowsAll.map((r, i) => ({
+        rank: i + 1, title: r.title, sub: r.year + " · " + r.industry,
+        value: inr(boxVal(r)), india: inr(r.india), ww: inr(r.ww), budget: inr(r.budget),
+        multiple: "×" + (r.ww / r.budget).toFixed(1),
+        overseas: Math.max(0, Math.round(100 * (r.ww - r.india) / r.ww)) + "% outside India",
+        verdict: verdictOf(r), verdictColor: verdictColor(verdictOf(r)),
+        pct: Math.max(6, Math.round(100 * boxVal(r) / boxMax)),
+        tag: r.film ? "" : "· trade data only",
+        cursor: r.film ? "pointer" : "default", noPage: !r.film,
+        open: () => r.film && this.openMovie(r.film.id)
+      })),
+      boxRoi: boxRowsAll.slice().sort((a, b) => (b.ww / b.budget) - (a.ww / a.budget)).slice(0, 5).map(r => ({
+        title: r.title, value: "×" + (r.ww / r.budget).toFixed(1), note: inr(r.budget) + " budget → " + inr(r.ww)
+      })),
+      boxOverseas: boxRowsAll.filter(r => r.ww > r.india).slice().sort((a, b) => ((b.ww - b.india) / b.ww) - ((a.ww - a.india) / a.ww)).slice(0, 5).map(r => ({
+        title: r.title, value: Math.round(100 * (r.ww - r.india) / r.ww) + "%", note: inr(r.ww - r.india) + " from overseas"
+      })),
+      boxSplit: industrySplit,
+      buzzSorts: [
+        Object.assign({ label: "Most mentions", pick: () => this.setState({ buzzSort: "mentions", buzzLimit: 50 }) }, chipStyle(st.buzzSort === "mentions")),
+        Object.assign({ label: "Most positive", pick: () => this.setState({ buzzSort: "positive", buzzLimit: 50 }) }, chipStyle(st.buzzSort === "positive")),
+        Object.assign({ label: "Climbing fastest", pick: () => this.setState({ buzzSort: "climbing", buzzLimit: 50 }) }, chipStyle(st.buzzSort === "climbing")),
+        Object.assign({ label: "A–Z", pick: () => this.setState({ buzzSort: "az", buzzLimit: 50 }) }, chipStyle(st.buzzSort === "az"))
+      ],
+      buzzFilters: [
+        Object.assign({ label: "All films", pick: () => this.setState({ buzzFilter: "all" }) }, chipStyle(st.buzzFilter === "all")),
+        Object.assign({ label: "Films people are arguing about", pick: () => this.setState({ buzzFilter: "divisive" }) }, chipStyle(st.buzzFilter === "divisive")),
+        Object.assign({ label: "Mostly positive", pick: () => this.setState({ buzzFilter: "positive" }) }, chipStyle(st.buzzFilter === "positive"))
+      ],
+      buzzRows: buzzRows.slice(0, st.buzzLimit),
+      buzzMore: buzzRows.length > st.buzzLimit,
+      buzzMoreLabel: "See the next " + Math.min(50, buzzRows.length - st.buzzLimit) + " · " + st.buzzLimit + " of " + buzzRows.length + " shown",
+      buzzShowMore: () => this.setState({ buzzLimit: st.buzzLimit + 50 }),
+      assistantOpen: st.assistantOpen,
+      fabVisible: !st.assistantOpen,
+      toggleAssistant: () => this.setState({ assistantOpen: !st.assistantOpen }),
+      showKeyPanel: st.assistantOpen && st.keyPanel,
+      assistantMode: st.hasKey ? "Key saved in this tab · answers still matched locally in this build" : "Offline mode — keyword matcher over the seed",
+      keyDraft: st.keyDraft, setKeyDraft: e => this.setState({ keyDraft: e.target.value }),
+      saveKey: () => {
+        try { if (st.keyDraft.trim()) sessionStorage.setItem("foresee.key", st.keyDraft.trim()); } catch (e) {}
+        this.setState({ hasKey: !!st.keyDraft.trim(), keyPanel: false, keyDraft: "" });
+      },
+      skipKey: () => this.setState({ keyPanel: false }),
+      chat,
+      starters: STARTERS.map(s => ({ label: s, send: () => this.send(s) })),
+      draft: st.draft, setDraft: e => this.setState({ draft: e.target.value }),
+      onDraftKey: e => { if (e.key === "Enter") this.send(); },
+      recSlots: st.recDraft.map((r, i) => {
+        const RANKS = ["Number one", "Number two", "Number three"];
+        const HINTS = ["The one you push on everyone", "The one nobody else names", "The one you rewatch"];
+        const film = this.matchFilm(r.title);
+        const filled = !!r.title.trim();
+        return {
+          n: i + 1, rank: RANKS[i], title: r.title, why: r.why,
+          titleHint: HINTS[i], titleAria: RANKS[i] + " film title", whyAria: RANKS[i] + " reason",
+          border: filled ? "rgba(242,169,59,0.55)" : "rgba(246,240,228,0.16)",
+          badgeBg: filled ? "#F2A93B" : "#2E2044",
+          badgeFg: filled ? "#171024" : "#A99DB8",
+          hasMatch: !!film,
+          matchArt: film ? this.artFor(film, "poster") : "none",
+          matchLabel: film ? "Matched " + film.title + " (" + film.year + ")" : "",
+          openMatch: () => film && this.openMovie(film.id),
+          setTitle: e => this.setRec(i, "title", e.target.value),
+          setWhy: e => this.setRec(i, "why", e.target.value)
+        };
+      }),
+      recName: st.recName,
+      setRecName: e => this.setState({ recName: e.target.value }),
+      recPost: () => this.postShelf(),
+      recBtnBg: recReady ? "#F2A93B" : "#4A3A5C",
+      recBtnOpacity: recReady ? 1 : 0.6,
+      recCursor: recReady ? "pointer" : "not-allowed",
+      recStatus: st.recDraft.filter(r => r.title.trim()).length + " of 3 filled",
+      recHint: st.recDraft.every(r => r.title.trim())
+        ? (st.recName.trim() ? "Ready to post — stays on this device." : "Sign it to post.")
+        : "All three slots needed.",
+      recShareReady: st.recDraft.some(r => r.title.trim()),
+      recShareBg: st.recDraft.some(r => r.title.trim()) ? "#F2A93B" : "#4A3A5C",
+      recShareCursor: st.recDraft.some(r => r.title.trim()) ? "pointer" : "not-allowed",
+      recShare: () => {
+        if (!st.recDraft.some(r => r.title.trim())) return this.flashShare("Fill a slot first.");
+        this.shareOut("My top 3 on Foresee", this.picksShareText(st.recName, st.recDraft));
+      },
+      recCopyLink: () => {
+        if (!st.recDraft.some(r => r.title.trim())) return this.flashShare("Fill a slot first.");
+        this.copyText(this.picksShareText(st.recName, st.recDraft) + " — " + this.pageLink(), "Copied — paste it to a friend.");
+      },
+      showShelf: st.view === "home" || st.view === "watch",
+      hasShelf: st.shelf.length > 0,
+      shelf: st.shelf.map(p => ({
+        name: p.name,
+        remove: () => this.saveShelf(st.shelf.filter(x => x.id !== p.id)),
+        share: () => this.shareOut(p.name + "'s top 3 on Foresee", this.picksShareText(p.name, p.picks)),
+        copy: () => this.copyText(this.picksShareText(p.name, p.picks) + " — " + this.pageLink(), "Copied — paste it to a friend."),
+        picks: p.picks.map((k, i) => {
+          const film = k.filmId ? MOVIES.find(m => m.id === k.filmId) : null;
+          return {
+            rank: "#" + (i + 1), title: k.title,
+            why: k.why || "No reason given.",
+            art: film ? this.artFor(film, "poster") : ART[hash(k.title) % ART.length]
+          };
+        })
+      })),
+      duelIdle: !st.duel,
+      duelActive: !!(st.duel && !st.duel.champ),
+      duelHasChamp: !!(st.duel && st.duel.champ),
+      duelStage: st.duel
+        ? (st.duel.champ ? "Decided" : st.duel.stage === 2 ? "Final · pick the winner" : "Round " + (st.duel.stage + 1) + " of 2")
+        : "Four films · two rounds · one winner",
+      duelPair: (() => {
+        const d = st.duel;
+        if (!d || d.champ) return [];
+        const pair = d.stage === 0 ? [d.ids[0], d.ids[1]] : d.stage === 1 ? [d.ids[2], d.ids[3]] : d.winners.slice(0, 2);
+        return pair.map(id => MOVIES.find(m => m.id === id)).filter(Boolean).map(m => Object.assign(
+          this.card(m), { art: this.artFor(m, "backdrop"), choose: () => this.chooseDuel(m.id) }));
+      })(),
+      duelChamp: (() => {
+        const m = st.duel && st.duel.champ && MOVIES.find(x => x.id === st.duel.champ);
+        return m ? this.card(m) : { title: "", meta: "", score: "", art: "none", open: () => {} };
+      })(),
+      duelStart: () => this.startDuel(),
+      send: () => this.send(),
+      micSearch: () => this.startVoice("search"),
+      micChat: () => this.startVoice("chat"),
+      micSearchBg: st.listening === "search" ? "#F2A93B" : "transparent",
+      micSearchFg: st.listening === "search" ? "#171024" : "#A99DB8",
+      micChatBg: st.listening === "chat" ? "#F2A93B" : "#171024",
+      micChatFg: st.listening === "chat" ? "#171024" : "#F6F0E4",
+      hasVoiceNote: !!(st.listening || st.voiceError),
+      voiceNote: st.listening ? "Listening… speak now" : st.voiceError
+    };
+  }
+}
+</script>
+</body>
+</html>

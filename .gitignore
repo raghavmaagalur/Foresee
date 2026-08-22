@@ -1,8 +1,8 @@
+# OS / editor cruft
 .DS_Store
 Thumbs.db
+*.swp
 
-# Working materials not part of the site (survey data, reference assets)
-*.xlsx
-*.mht
-*.csv
-Foresee Architecture.jpg
+# Nothing here is built or installed — the site is plain files.
+node_modules/
+*.log

@@ -3,284 +3,839 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Foresee — Pre-build approval · v4</title>
+<title>Foresee — will this film work for tonight?</title>
+<meta name="description" content="Films scored across ten dimensions and re-weighted for who you are watching with.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,300..600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+<div id="app"></div>
 
-<div class="overlay overlay-noise" aria-hidden="true"></div>
-<div class="overlay overlay-vignette" aria-hidden="true"></div>
+<!-- The design's markup, verbatim from Foresee.dc.html. Bound at runtime by
+     js/dc-lite.js: {{ path }}, <sc-if>, <sc-for>, onClick/onChange/onKeyDown. -->
+<template id="dc-root">
+<div style="min-height:100vh;background:#171024;color:#F6F0E4;font-family:'Instrument Sans',system-ui,sans-serif;font-size:17px;line-height:1.55">
 
-<main class="page">
-
-  <header class="page-header">
-    <div>
-      <div class="eyebrow eyebrow-ember">Pre-build approval · v4</div>
-      <h1 class="hero-title">A movie isn&rsquo;t<br>one number.</h1>
-      <p class="hero-sub">Foresee reads a film ten different ways, then tells you which ones matter tonight.</p>
-    </div>
-    <div class="header-meta">
-      <div>4 items for sign-off</div>
-      <div>tokens · type · home wireframe · motion</div>
-      <div class="meta-flag">● V4 grade: bluish red / blackish gold</div>
+  <header style="position:sticky;top:0;z-index:30;background:linear-gradient(180deg,rgba(74,20,58,0.96) 0%,rgba(45,17,48,0.96) 100%);backdrop-filter:blur(12px);border-bottom:1px solid rgba(224,69,59,0.28)">
+    <div style="max-width:1280px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px">
+      <button onClick="{{ goHome }}" style="background:none;border:none;cursor:pointer;padding:4px 4px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px">
+        <span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-0.04em;color:#F6F0E4;line-height:1">Fores<span style="color:#F2A93B;letter-spacing:-0.07em">ee</span></span>
+        <svg width="46" height="18" viewBox="0 0 46 18" fill="none" aria-hidden="true" style="display:block">
+          <path d="M1.6 9C4.8 3.4 12.6 3.4 15.8 9C12.6 14.6 4.8 14.6 1.6 9Z" stroke="#F2A93B" stroke-width="1.5" stroke-linejoin="round"></path>
+          <path d="M30.2 9C33.4 3.4 41.2 3.4 44.4 9C41.2 14.6 33.4 14.6 30.2 9Z" stroke="#F2A93B" stroke-width="1.5" stroke-linejoin="round"></path>
+          <circle cx="8.7" cy="9" r="2.5" fill="#F2A93B" style="animation:eyeroll 4s ease-in-out infinite"></circle>
+          <circle cx="37.3" cy="9" r="2.5" fill="#F2A93B" style="animation:eyeroll 4s ease-in-out infinite;animation-delay:-0.15s"></circle>
+        </svg>
+      </button>
+      <div style="flex:1;min-width:0;display:flex;justify-content:center">
+        <div style="position:relative;width:100%;max-width:460px;display:flex;align-items:center">
+          <input value="{{ q }}" onChange="{{ setQ }}" placeholder="Search films, actors, directors — or tap the mic" aria-label="Search films, actors and directors" style="width:100%;min-height:44px;padding:0 52px 0 14px;border-radius:4px;background:#221733;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:17px">
+          <button onClick="{{ micSearch }}" aria-label="Search by voice" style="position:absolute;right:5px;width:36px;height:36px;border-radius:999px;cursor:pointer;background:{{ micSearchBg }};border:1px solid rgba(246,240,228,0.18);color:{{ micSearchFg }};display:flex;align-items:center;justify-content:center;transition:background 160ms ease"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="6" y="1.6" width="6" height="9.4" rx="3" stroke="currentColor" stroke-width="1.6"></rect><path d="M3.6 8.6a5.4 5.4 0 0 0 10.8 0M9 14.2v2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+          <sc-if value="{{ hasVoiceNote }}">
+            <div style="position:absolute;top:48px;left:2px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B;white-space:nowrap">{{ voiceNote }}</div>
+          </sc-if>
+        </div>
+      </div>
+      <nav style="display:flex;align-items:center;gap:6px">
+        <button onClick="{{ goBox }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:{{ navBox }};border:1px solid rgba(246,240,228,0.10);color:#F6F0E4;font-size:15px;font-weight:500">Box office</button>
+        <button onClick="{{ goBuzz }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:{{ navBuzz }};border:1px solid rgba(246,240,228,0.10);color:#F6F0E4;font-size:15px;font-weight:500">Hyped</button>
+        <button onClick="{{ goWatch }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:{{ navWatch }};border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px">My Watchlist<span style="font-family:'IBM Plex Mono',monospace;font-size:13px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#2E2044;color:#F2A93B;display:inline-flex;align-items:center;justify-content:center">{{ watchCount }}</span></button>
+      </nav>
     </div>
   </header>
 
-  <div class="sections">
+  <sc-if value="{{ isHome }}">
+    <main style="max-width:1280px;margin:0 auto;padding:28px 24px 96px;display:flex;flex-direction:column">
 
-    <section class="section" aria-labelledby="tokens-heading">
-      <div class="section-intro">
-        <div class="section-num">01</div>
-        <h2 id="tokens-heading" class="section-title">Tokens</h2>
-        <p class="section-desc">Gold is structure and taste. Crimson is energy. Ice is only ever crowd data. No pure white, no neutral grey.</p>
-      </div>
-      <div class="tokens-grid">
-        <div class="swatch-card">
-          <div class="swatch" style="background:var(--ink)"></div>
-          <div class="swatch-name">--ink</div>
-          <div class="swatch-hex">#0D0A07</div>
-          <div class="swatch-desc">Page ground — blackish gold, never pure #000.</div>
-        </div>
-        <div class="swatch-card">
-          <div class="swatch" style="background:var(--surface)"></div>
-          <div class="swatch-name">--surface</div>
-          <div class="swatch-hex">#171208</div>
-          <div class="swatch-desc">Cards and panels. Always a 1px gold-lo hairline.</div>
-        </div>
-        <div class="swatch-card">
-          <div class="swatch swatch-noborder" style="background:var(--surface-2)"></div>
-          <div class="swatch-name">--surface-2</div>
-          <div class="swatch-hex">#221A0D</div>
-          <div class="swatch-desc">Raised, hover, skeleton shimmer.</div>
-        </div>
-        <div class="swatch-card">
-          <div class="swatch swatch-noborder" style="background:var(--gold)"></div>
-          <div class="swatch-name">--gold</div>
-          <div class="swatch-hex">#C9A227</div>
-          <div class="swatch-desc">Borders, filled stars, CTAs, rail headings.</div>
-        </div>
-        <div class="swatch-card">
-          <div class="swatch swatch-noborder" style="background:var(--gold-hi)"></div>
-          <div class="swatch-name">--gold-hi</div>
-          <div class="swatch-hex">#F0D284</div>
-          <div class="swatch-desc">Active star fill, highlights, focus rings.</div>
-        </div>
-        <div class="swatch-card">
-          <div class="swatch swatch-noborder" style="background:var(--gold-lo)"></div>
-          <div class="swatch-name">--gold-lo</div>
-          <div class="swatch-hex">#6B5716</div>
-          <div class="swatch-desc">Unfilled star tracks, hairlines, dim rules.</div>
-        </div>
-        <div class="swatch-card">
-          <div class="swatch swatch-noborder" style="background:var(--crimson)"></div>
-          <div class="swatch-name">--crimson</div>
-          <div class="swatch-hex">#8C1140</div>
-          <div class="swatch-desc">Deep bluish red — section headers, hero wash.</div>
-        </div>
-        <div class="swatch-card">
-          <div class="swatch swatch-noborder" style="background:var(--ember)"></div>
-          <div class="swatch-name">--ember</div>
-          <div class="swatch-hex">#C4204F</div>
-          <div class="swatch-desc">Bright bluish red — selected chips, live dot, alerts.</div>
-        </div>
-        <div class="swatch-card">
-          <div class="swatch swatch-ice" style="background:var(--ice)"></div>
-          <div class="swatch-name">--ice</div>
-          <div class="swatch-hex">#8FB8D9</div>
-          <div class="swatch-desc swatch-desc-ice">Reserved: crowd and scraped data only. Nothing else.</div>
-        </div>
-        <div class="swatch-card swatch-card-paper">
-          <div class="swatch swatch-noborder" style="background:var(--paper-ink)"></div>
-          <div class="swatch-name">--paper / --paper-ink</div>
-          <div class="swatch-hex">#F2E9D8 · #241A12</div>
-          <div class="swatch-desc">Cream. Hero card and share cards only.</div>
-        </div>
-        <div class="swatch-card">
-          <div class="swatch swatch-noborder" style="background:var(--muted)"></div>
-          <div class="swatch-name">--muted</div>
-          <div class="swatch-hex">#9A8B77</div>
-          <div class="swatch-desc">Secondary text. Every grey warmed towards this.</div>
-        </div>
-        <div class="swatch-card">
-          <div class="swatch swatch-noborder" style="background:var(--gradient)"></div>
-          <div class="swatch-name">signature gradient</div>
-          <div class="swatch-hex swatch-hex-small">135deg · 8C1140 → C4204F 45% → C9A227</div>
-          <div class="swatch-desc">Hero wash, active chips, section rules.</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="type-heading">
-      <div class="section-intro">
-        <div class="section-num">02</div>
-        <h2 id="type-heading" class="section-title">Type pairing</h2>
-        <p class="section-desc">Marquee, film writing, instrumentation — one face each, no overlap.</p>
-      </div>
-      <div class="type-stack">
-        <div class="type-card">
-          <div class="type-card-head">
-            <div class="type-label">Display · Archivo Expanded 800</div>
-            <div class="type-meta">wdth 125 · tracking −0.02em · 32–96px</div>
-          </div>
-          <div class="type-sample type-sample-display">TONIGHT&rsquo;S PICK · 8.7</div>
-          <div class="type-note">Film titles, rail headings, score numbers.</div>
-        </div>
-        <div class="type-card">
-          <div class="type-card-head">
-            <div class="type-label">Body · Newsreader</div>
-            <div class="type-meta">17px / 1.6 · min 16px, secondary min 15px</div>
-          </div>
-          <div class="type-sample type-sample-body">Slow to start, then it takes the roof off. Ten qualities, weighed for your evening.</div>
-          <div class="type-note">Verdicts, descriptors, everything the app says in its own voice.</div>
-        </div>
-        <div class="type-card">
-          <div class="type-card-head">
-            <div class="type-label">Data · IBM Plex Mono</div>
-            <div class="type-meta">tabular figures · 12–15px</div>
-          </div>
-          <div class="type-sample type-sample-data">
-            <span class="data-ember">● Live · TMDB</span><span class="data-muted">◐ Cached · n=410</span><span class="data-ice">Crowd 94</span><span>Rent ₹149</span><span>2h 28m</span><span class="data-ice">Est.</span>
-          </div>
-          <div class="type-note">Numbers, sample sizes, prices, source labels, Est. tags.</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="wireframe-heading">
-      <div class="section-intro">
-        <div class="section-num">03</div>
-        <h2 id="wireframe-heading" class="section-title">Home — wireframe</h2>
-        <p class="section-desc">Above the fold is a decision. Below it is a cinema. Section order per spec §3, unchanged.</p>
-      </div>
-      <div class="wireframe-box">
-        <pre class="wireframe-pre">┌───────────────────────────────────────────────────────────────┐
-│  FORESEE          Home  Community  Watchlist      [Ask] (◉Rag)│
-├───────────────────────────────────────────────────────────────┤
-│  FILTER BAR  (sticky under nav, one row, horizontally scrolls)│
-│  [📍 Bengaluru ▾][Watching with ▾][Mood ▾][Genre ▾][Lang ▾]   │
-│  [Region ▾][Newest][Top rated][Free only]          [Reset]    │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│   TONIGHT'S PICK                              ● Live          │
-│   ┌───────────────────────┬─────────────────────────────────┐ │
-│   │                       │  KANTARA                    2022│ │
-│   │   [ambient trailer,   │  Kannada · Sandalwood · 2h 28m  │ │
-│   │    muted, scrimmed;   │                                 │ │
-│   │    poster fallback]   │  ★★★★★★★★★★   8.7              │ │
-│   │                       │  Scored for family night        │ │
-│   │                       │                                 │ │
-│   │                       │  "Slow to start, then it takes  │ │
-│   │                       │   the roof off."                │ │
-│   │                       │                                 │ │
-│   │                       │  ▸ Prime Video · Subscription   │ │
-│   │                       │  [Watch this] [Another] [Share] │ │
-│   └───────────────────────┴─────────────────────────────────┘ │
-│        ┌─────────┐  ┌─────────┐   ← two alternates, smaller   │
-│        └─────────┘  └─────────┘                               │
-├───────────────────────────────────────────────────────────────┤
-│  TRENDING THIS WEEK                            ● Live    ‹ ›  │
-│  [▤][▤][▤][▤][▤][▤][▤]  ← snap-scroll rail                    │
-├───────────────────────────────────────────────────────────────┤
-│  EVERGREEN — films that set the benchmark      ◐ Curated ‹ ›  │
-│  [▤][▤][▤][▤][▤][▤][▤]                                        │
-├───────────────────────────────────────────────────────────────┤
-│  NEVER MISS — the ones you'd regret skipping   ◐ Curated ‹ ›  │
-│  [▤][▤][▤][▤][▤][▤][▤]                                        │
-├───────────────────────────────────────────────────────────────┤
-│  BECAUSE YOU LOVE RISHAB SHETTY                ● Live    ‹ ›  │
-├───────────────────────────────────────────────────────────────┤
-│  POPULAR IN BENGALURU                          ● Live    ‹ ›  │
-│  ↳ ranked by Bengaluru language weights (Kannada ×1.8)        │
-├───────────────────────────────────────────────────────────────┤
-│  IN CINEMAS NOW                                ● Live    ‹ ›  │
-│  ↳ "Now playing across India, ranked for Bengaluru."          │
-├───────────────────────────────────────────────────────────────┤
-│  FREE TO WATCH RIGHT NOW                       ● Live    ‹ ›  │
-├───────────────────────────────────────────────────────────────┤
-│  FROM THE AUDIENCE                             ◐ Local   ‹ ›  │
-└───────────────────────────────────────────────────────────────┘</pre>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="ten-heading">
-      <div class="section-intro">
-        <div class="section-num">04</div>
-        <h2 id="ten-heading" class="section-title">The Foresee Ten</h2>
-        <p class="section-desc">Working, not described. Change &ldquo;Watching with&rdquo; and watch the row re-light. Names only — no ordinal wording anywhere.</p>
-      </div>
-      <div class="ten-stack">
-
-        <div class="ten-explainer-card">
-          <div class="ten-explainer">On a situation change the ten stars re-light left to right on a 60&#8202;ms stagger — each star keeps its own quality score as fill width, but its gold rises to <span class="mono-inline mono-gold-hi">--gold-hi</span> or falls back toward <span class="mono-inline mono-gold-lo">--gold-lo</span> across 500&#8202;ms of ease-out as its weight moves ×1.8 or ×0.5, while the headline number counts to its new value over 400&#8202;ms — so the eye reads <em>which qualities started mattering</em>, in order, not just the result.</div>
-        </div>
-
-        <div class="widget-card">
-          <div class="widget-head">
-            <div class="widget-title">FORESEE TEN</div>
-            <div class="widget-subtitle">Ten qualities, weighed for your evening.</div>
-          </div>
-
-          <div class="widget-label">Watching with</div>
-          <div class="situation-row" id="situation-row" role="group" aria-label="Watching with"></div>
-
-          <div class="widget-body">
-            <div class="score-panel">
-              <div class="score-number" id="score-number">0.0</div>
-              <div class="score-caption" id="score-caption">Scored for family night.</div>
-              <div class="score-ref">unweighted 6.8 · family 6.3 · boys&rsquo; 7.3</div>
-              <div class="score-est">Est.</div>
-              <div class="score-est-note">Estimated from critic and crowd data — not enough community ratings yet.</div>
+      <div style="display:flex;flex-direction:column;gap:44px;order:2;margin-top:64px">
+        <sc-for list="{{ rails }}" as="rail">
+          <section>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap">
+              <div>
+                <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0">{{ rail.title }}</h2>
+                <p style="margin:4px 0 0;font-size:15px;color:#A99DB8">{{ rail.note }}</p>
+              </div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ rail.count }}</div>
             </div>
+            <sc-if value="{{ rail.isStars }}">
+              <div class="rail" style="display:flex;gap:20px;overflow-x:auto;padding:18px 2px 8px">
+                <sc-for list="{{ rail.stars }}" as="s">
+                  <button onClick="{{ s.pick }}" aria-label="{{ s.aria }}" style="flex:0 0 104px;background:none;border:none;cursor:{{ s.cursor }};opacity:{{ s.opacity }};padding:0;display:flex;flex-direction:column;align-items:center;gap:9px;transition:opacity 200ms ease">
+                    <span style="width:96px;height:96px;border-radius:999px;background:{{ s.art }};border:2px solid {{ s.ring }};display:block;transition:border-color 160ms ease"></span>
+                    <span style="font-size:15px;line-height:1.2;text-align:center;color:{{ s.color }}">{{ s.name }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ s.role }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ rail.isCards }}">
+            <div class="rail" style="display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 2px 6px;margin-top:2px">
+              <sc-for list="{{ rail.cards }}" as="c">
+                <div style="scroll-snap-align:start;flex:0 0 176px;min-width:0;display:flex">
+                  <button class="dch-1" onClick="{{ c.open }}" aria-label="{{ c.aria }}" style="width:100%;height:100%;display:flex;flex-direction:column;text-align:left;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;overflow:hidden;cursor:pointer;padding:0;transition:transform 160ms ease-out,background 160ms ease-out">
+                    <div style="position:relative;aspect-ratio:2/3;background:{{ c.art }};display:flex;align-items:flex-end;padding:12px">
+                      <sc-if value="{{ c.rank }}">
+                        <div style="position:absolute;top:10px;left:10px;background:#E0453B;color:#F6F0E4;font-family:'IBM Plex Mono',monospace;font-size:13px;padding:3px 7px;border-radius:4px">{{ c.rank }}</div>
+                      </sc-if>
+                      <sc-if value="{{ c.noCover }}">
+                        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.1;letter-spacing:-0.02em;overflow-wrap:anywhere;color:#F6F0E4;text-shadow:0 2px 14px rgba(23,16,36,0.7)">{{ c.title }}</div>
+                      </sc-if>
+                    </div>
+                    <div style="padding:10px 12px 12px">
+                      <div style="display:flex;align-items:flex-end;gap:3px;height:26px">
+                        <sc-for list="{{ c.bars }}" as="b">
+                          <div style="width:3px;height:{{ b.h }}%;background:{{ b.color }};border-radius:1px;transition:height 320ms ease-out,background 320ms ease-out;transition-delay:{{ b.delay }}ms"></div>
+                        </sc-for>
+                        <div style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:15px;color:#F2A93B">{{ c.score }}</div>
+                      </div>
+                      <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-0.01em;color:#F6F0E4;margin-top:10px;height:41px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere">{{ c.title }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:6px;height:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ c.meta }}</div>
+                    </div>
+                  </button>
+                </div>
+              </sc-for>
+            </div>
+            </sc-if>
+          </section>
+        </sc-for>
+      </div>
 
-            <div class="stars-panel">
-              <div class="stars-row" id="stars-row"></div>
-              <div class="stars-rule"></div>
-              <div class="stars-explainer" id="stars-explainer"></div>
-              <div class="stars-footnote">K.G.F: Chapter 2 (2022) · same film, different answer · tap a star for its spread</div>
+      <div style="display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:32px;align-items:start;order:1">
+
+        <aside style="position:sticky;top:88px;display:flex;flex-direction:column;gap:26px">
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B">Watching with</div>
+            <p style="margin:4px 0 12px;font-size:15px;color:#A99DB8"></p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{ contexts }}" as="ct">
+                <button onClick="{{ ct.pick }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:15px;font-weight:600;background:{{ ct.bg }};color:{{ ct.fg }};border:1px solid {{ ct.border }};transition:background 160ms ease-out">{{ ct.label }}</button>
+              </sc-for>
             </div>
           </div>
-        </div>
 
-        <div class="glossary-card">
-          <div class="glossary-label">The ten names and their descriptors</div>
-          <div class="glossary-grid" id="glossary-grid"></div>
-        </div>
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Genre</div>
+            <div style="display:flex;flex-direction:column">
+              <sc-for list="{{ genres }}" as="g">
+                <button onClick="{{ g.toggle }}" style="min-height:44px;display:flex;align-items:center;gap:10px;background:none;border:none;cursor:pointer;color:#F6F0E4;font-size:17px;padding:0;text-align:left">
+                  <span style="width:18px;height:18px;border-radius:3px;border:1px solid {{ g.box }};background:{{ g.fill }};flex:0 0 auto"></span>
+                  <span style="flex:1">{{ g.name }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B">{{ g.count }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
 
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Available on</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{ platforms }}" as="p">
+                <button onClick="{{ p.toggle }}" style="min-height:44px;padding:0 12px;border-radius:4px;cursor:pointer;font-size:15px;background:{{ p.bg }};color:{{ p.fg }};border:1px solid {{ p.border }};display:flex;align-items:center;gap:8px">{{ p.name }}<span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:{{ p.countColor }}">{{ p.count }}</span></button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Language</div>
+            <div style="display:flex;flex-direction:column">
+              <sc-for list="{{ languages }}" as="l">
+                <button onClick="{{ l.toggle }}" style="min-height:44px;display:flex;align-items:center;gap:10px;background:none;border:none;cursor:pointer;color:#F6F0E4;font-size:17px;padding:0;text-align:left">
+                  <span style="width:18px;height:18px;border-radius:3px;border:1px solid {{ l.box }};background:{{ l.fill }};flex:0 0 auto"></span>
+                  <span style="flex:1">{{ l.name }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B">{{ l.count }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Runtime</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <sc-for list="{{ durations }}" as="d">
+                <button onClick="{{ d.pick }}" style="min-height:44px;padding:0 12px;border-radius:4px;cursor:pointer;text-align:left;font-size:17px;background:{{ d.bg }};color:{{ d.fg }};border:1px solid {{ d.border }}">{{ d.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Sort</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <sc-for list="{{ sorts }}" as="s">
+                <button onClick="{{ s.pick }}" style="min-height:44px;padding:0 12px;border-radius:4px;cursor:pointer;text-align:left;font-size:17px;background:{{ s.bg }};color:{{ s.fg }};border:1px solid {{ s.border }}">{{ s.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em;color:#E0453B;margin-bottom:10px">Scoring</div>
+            <button onClick="{{ seedOnly.toggle }}" style="min-height:44px;width:100%;padding:0 12px;border-radius:4px;cursor:pointer;text-align:left;font-size:17px;background:{{ seedOnly.bg }};color:{{ seedOnly.fg }};border:1px solid {{ seedOnly.border }}">{{ seedOnly.label }}</button>
+            <p style="margin:8px 0 0;font-size:13px;color:#A99DB8;font-family:'IBM Plex Mono',monospace;text-wrap:pretty">{{ seedOnly.note }}</p>
+          </div>
+        </aside>
+
+        <section>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px">
+            <div style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:20px">{{ resultCount }}</div>
+            <sc-for list="{{ activePills }}" as="pill">
+              <button onClick="{{ pill.remove }}" style="min-height:36px;padding:0 10px;border-radius:4px;cursor:pointer;background:#2E2044;border:1px solid rgba(242,169,59,0.5);color:#F6F0E4;font-size:15px">{{ pill.label }} ✕</button>
+            </sc-for>
+            <sc-if value="{{ hasFilters }}">
+              <button onClick="{{ clearAll }}" style="min-height:36px;padding:0 10px;background:none;border:none;cursor:pointer;color:#F2A93B;font-size:15px;text-decoration:underline">Clear all</button>
+            </sc-if>
+          </div>
+
+          <sc-if value="{{ hasResults }}">
+            <div data-results-grid="1" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:16px;margin-top:18px">
+              <sc-for list="{{ results }}" as="c">
+                <div style="opacity:{{ c.opacity }};transition:opacity 180ms ease-out;transition-delay:{{ c.fadeDelay }}ms;display:flex">
+                  <button class="dch-1" onClick="{{ c.open }}" aria-label="{{ c.aria }}" style="width:100%;height:100%;display:flex;flex-direction:column;text-align:left;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;overflow:hidden;cursor:pointer;padding:0;transition:transform 160ms ease-out,background 160ms ease-out">
+                    <div style="position:relative;aspect-ratio:2/3;background:{{ c.art }};display:flex;align-items:flex-end;padding:12px">
+                      <sc-if value="{{ c.noCover }}">
+                        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.1;letter-spacing:-0.02em;overflow-wrap:anywhere;color:#F6F0E4;text-shadow:0 2px 14px rgba(23,16,36,0.7)">{{ c.title }}</div>
+                      </sc-if>
+                    </div>
+                    <div style="padding:10px 12px 12px">
+                      <div style="display:flex;align-items:flex-end;gap:3px;height:26px">
+                        <sc-for list="{{ c.bars }}" as="b">
+                          <div style="width:3px;height:{{ b.h }}%;background:{{ b.color }};border-radius:1px;transition:height 320ms ease-out,background 320ms ease-out;transition-delay:{{ b.delay }}ms"></div>
+                        </sc-for>
+                        <div style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:15px;color:#F2A93B">{{ c.score }}</div>
+                      </div>
+                      <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-0.01em;color:#F6F0E4;margin-top:10px;height:41px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere">{{ c.title }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:6px;height:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ c.meta }}</div>
+                      <div style="font-size:13px;color:#A99DB8;margin-top:4px;height:34px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">{{ c.where }}</div>
+                    </div>
+                  </button>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ canShowMore }}">
+            <button onClick="{{ showMore }}" style="margin-top:20px;min-height:44px;padding:0 18px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:17px;font-weight:600">{{ showMoreLabel }}</button>
+          </sc-if>
+
+          <sc-if value="{{ isEmpty }}">
+            <div style="margin-top:18px;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:24px">
+              <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em">{{ emptyHeadline }}</div>
+              <p style="margin:8px 0 16px;color:#A99DB8">{{ emptyHint }}</p>
+              <button onClick="{{ dropRestrictive }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-size:17px;font-weight:600">{{ emptyAction }}</button>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:16px;margin-top:24px">
+                <sc-for list="{{ nearMisses }}" as="c">
+                  <button onClick="{{ c.open }}" style="text-align:left;background:#2E2044;border:1px solid rgba(246,240,228,0.08);border-radius:12px;cursor:pointer;padding:0;overflow:hidden">
+                    <div style="aspect-ratio:2/3;background:{{ c.art }};display:flex;align-items:flex-end;padding:12px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.1">{{ c.title }}</div>
+                    <div style="padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ c.meta }}</div>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </section>
       </div>
-    </section>
 
-    <section class="section" aria-labelledby="flags-heading">
-      <div class="section-intro">
-        <div class="section-num">05</div>
-        <h2 id="flags-heading" class="section-title">Three flags before I build</h2>
+      <section style="order:3;margin-top:76px;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:16px;padding:28px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap">
+          <div>
+            <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0">Try it</h2>
+            <p style="margin:4px 0 0;font-size:15px;color:#A99DB8;max-width:70ch">Nobody in the room agrees. Pick between two films, three times, and the argument is over — drawn from your current filters and weighted for {{ ctxLabel }}.</p>
+          </div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ duelStage }}</div>
+        </div>
+
+        <sc-if value="{{ duelIdle }}">
+          <button onClick="{{ duelStart }}" style="margin-top:20px;min-height:44px;padding:0 18px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-size:17px;font-weight:600">Draw four films</button>
+        </sc-if>
+
+        <sc-if value="{{ duelActive }}">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:22px">
+            <sc-for list="{{ duelPair }}" as="d">
+              <button class="dch-2" onClick="{{ d.choose }}" style="text-align:left;background:#171024;border:1px solid rgba(246,240,228,0.1);border-radius:14px;overflow:hidden;cursor:pointer;padding:0;transition:transform 160ms ease-out,border-color 160ms ease-out">
+                <div style="aspect-ratio:16/9;background:{{ d.art }}"></div>
+                <div style="padding:14px 16px 16px">
+                  <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.15;color:#F6F0E4">{{ d.title }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:6px">{{ d.meta }}</div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;color:#F2A93B">{{ d.score }}</span>
+                    <span style="font-size:15px;color:#F2A93B;font-weight:600">Pick this →</span>
+                  </div>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+          <button onClick="{{ duelStart }}" style="margin-top:16px;min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Draw again</button>
+        </sc-if>
+
+        <sc-if value="{{ duelHasChamp }}">
+          <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-top:22px">
+            <div style="width:150px;aspect-ratio:2/3;border-radius:12px;background:{{ duelChamp.art }};flex:0 0 auto"></div>
+            <div style="flex:1;min-width:220px">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#F2A93B">Tonight you are watching</div>
+              <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:34px;letter-spacing:-0.02em;line-height:1.08;margin-top:6px;color:#F6F0E4">{{ duelChamp.title }}</div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#A99DB8;margin-top:6px">{{ duelChamp.meta }} · {{ duelChamp.score }} for {{ ctxLabel }}</div>
+              <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+                <button onClick="{{ duelChamp.open }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-size:15px;font-weight:600">Open the film</button>
+                <button onClick="{{ duelStart }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Run it again</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:44px;order:4;margin-top:64px">
+        <sc-for list="{{ railsTail }}" as="rail">
+          <section>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap">
+              <div>
+                <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0">{{ rail.title }}</h2>
+                <p style="margin:4px 0 0;font-size:15px;color:#A99DB8">{{ rail.note }}</p>
+              </div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ rail.count }}</div>
+            </div>
+            <sc-if value="{{ rail.isStars }}">
+              <div class="rail" style="display:flex;gap:20px;overflow-x:auto;padding:18px 2px 8px">
+                <sc-for list="{{ rail.stars }}" as="s">
+                  <button onClick="{{ s.pick }}" aria-label="{{ s.aria }}" style="flex:0 0 104px;background:none;border:none;cursor:{{ s.cursor }};opacity:{{ s.opacity }};padding:0;display:flex;flex-direction:column;align-items:center;gap:9px;transition:opacity 200ms ease">
+                    <span style="width:96px;height:96px;border-radius:999px;background:{{ s.art }};border:2px solid {{ s.ring }};display:block;transition:border-color 160ms ease"></span>
+                    <span style="font-size:15px;line-height:1.2;text-align:center;color:{{ s.color }}">{{ s.name }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ s.role }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ rail.isCards }}">
+            <div class="rail" style="display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 2px 6px;margin-top:2px">
+              <sc-for list="{{ rail.cards }}" as="c">
+                <div style="scroll-snap-align:start;flex:0 0 176px;min-width:0;display:flex">
+                  <button class="dch-1" onClick="{{ c.open }}" aria-label="{{ c.aria }}" style="width:100%;height:100%;display:flex;flex-direction:column;text-align:left;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;overflow:hidden;cursor:pointer;padding:0;transition:transform 160ms ease-out,background 160ms ease-out">
+                    <div style="position:relative;aspect-ratio:2/3;background:{{ c.art }};display:flex;align-items:flex-end;padding:12px">
+                      <sc-if value="{{ c.rank }}">
+                        <div style="position:absolute;top:10px;left:10px;background:#E0453B;color:#F6F0E4;font-family:'IBM Plex Mono',monospace;font-size:13px;padding:3px 7px;border-radius:4px">{{ c.rank }}</div>
+                      </sc-if>
+                      <sc-if value="{{ c.noCover }}">
+                        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.1;letter-spacing:-0.02em;overflow-wrap:anywhere;color:#F6F0E4;text-shadow:0 2px 14px rgba(23,16,36,0.7)">{{ c.title }}</div>
+                      </sc-if>
+                    </div>
+                    <div style="padding:10px 12px 12px">
+                      <div style="display:flex;align-items:flex-end;gap:3px;height:26px">
+                        <sc-for list="{{ c.bars }}" as="b">
+                          <div style="width:3px;height:{{ b.h }}%;background:{{ b.color }};border-radius:1px;transition:height 320ms ease-out,background 320ms ease-out;transition-delay:{{ b.delay }}ms"></div>
+                        </sc-for>
+                        <div style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:15px;color:#F2A93B">{{ c.score }}</div>
+                      </div>
+                      <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-0.01em;color:#F6F0E4;margin-top:10px;height:41px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere">{{ c.title }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:6px;height:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ c.meta }}</div>
+                    </div>
+                  </button>
+                </div>
+              </sc-for>
+            </div>
+            </sc-if>
+          </section>
+        </sc-for>
       </div>
-      <div class="flags-grid">
-        <div class="flag-card">
-          <div class="flag-label">Bottleneck</div>
-          <div class="flag-text">120 films × ten hand-authored qualities is 1,200 judgement calls — the critical path, not the UI. The estimator (MUST 3) is what makes a thinner seed survivable, so I build it before the rails and start the seed file in parallel.</div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isWatch }}">
+    <main style="max-width:1280px;margin:0 auto;padding:28px 24px 96px">
+      <button onClick="{{ goHome }}" style="min-height:44px;background:none;border:none;cursor:pointer;color:#F2A93B;font-size:15px;padding:0">← All films</button>
+      <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:46px;letter-spacing:-0.03em;margin:6px 0 8px">My Watchlist</h1>
+      <p style="margin:0 0 14px;color:#A99DB8">{{ watchNote }}</p>
+      <sc-if value="{{ hasWatch }}">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:24px">
+          <button onClick="{{ shareWatch }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-size:15px;font-weight:600">Share my watchlist</button>
+          <button onClick="{{ copyWatchLink }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Copy link</button>
+          <sc-for list="{{ shareTargets }}" as="t">
+            <a href="{{ t.href }}" target="_blank" rel="noopener noreferrer" style="min-height:44px;padding:0 14px;border-radius:4px;background:#2E2044;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:15px;text-decoration:none;display:inline-flex;align-items:center">{{ t.label }}</a>
+          </sc-for>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B">{{ shareNote }}</span>
         </div>
-        <div class="flag-card">
-          <div class="flag-label">Honesty</div>
-          <div class="flag-text">No city-level showtimes exist on any free API. &ldquo;In cinemas now&rdquo; is national, re-ranked by city language weights, and says so in the rail footnote. BookMyShow, Instagram and X ship as <span class="mono-inline mono-muted">◐ Cached sample</span> with a real n.</div>
+        <sc-if value="{{ hasShareFallback }}">
+          <input value="{{ shareFallback }}" onFocus="{{ selectShareLink }}" onClick="{{ selectShareLink }}" readOnly="{{ true }}" aria-label="Watchlist link, select to copy" style="width:100%;max-width:640px;min-height:44px;padding:0 12px;margin-bottom:24px;border-radius:4px;background:#221733;border:1px solid rgba(242,169,59,0.5);color:#F6F0E4;font-family:'IBM Plex Mono',monospace;font-size:13px">
+        </sc-if>
+      </sc-if>
+      <sc-if value="{{ hasWatch }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:16px">
+          <sc-for list="{{ watchCards }}" as="c">
+            <button class="dch-3" onClick="{{ c.open }}" style="text-align:left;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;cursor:pointer;padding:0;overflow:hidden">
+              <div style="aspect-ratio:2/3;background:{{ c.art }}"></div>
+              <div style="padding:12px">
+                <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;line-height:1.2;color:#F6F0E4;overflow-wrap:anywhere">{{ c.title }}</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:6px;height:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ c.meta }}</div>
+              </div>
+            </button>
+          </sc-for>
         </div>
-        <div class="flag-card">
-          <div class="flag-label">One ask</div>
-          <div class="flag-text">The city map lists Odia, Assamese, Bhojpuri and Konkani weights, but those languages aren&rsquo;t in the sign-up or filter lists. Either add them to Language, or Bhubaneswar, Guwahati, Patna and Panaji weight against films the catalogue can&rsquo;t contain. Your call.</div>
+      </sc-if>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isMovie }}">
+    <main>
+      <div style="position:relative;background:{{ film.backdrop }};padding:56px 0 0">
+        <div style="max-width:1280px;margin:0 auto;padding:0 24px 32px;display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap">
+          <div style="flex:0 0 200px;aspect-ratio:2/3;border-radius:12px;background:{{ film.art }};border:1px solid rgba(246,240,228,0.14);display:flex;align-items:flex-end;padding:14px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:22px;line-height:1.1;letter-spacing:-0.02em;text-shadow:0 2px 14px rgba(23,16,36,0.7)">{{ film.title }}</div>
+          <div style="flex:1;min-width:280px">
+            <button onClick="{{ goHome }}" style="min-height:44px;background:none;border:none;cursor:pointer;color:#F2A93B;font-size:15px;padding:0">← All films</button>
+            <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:46px;line-height:1.02;letter-spacing:-0.03em;margin:6px 0 10px">{{ film.title }}</h1>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#F6F0E4;display:flex;gap:12px;flex-wrap:wrap;align-items:center">{{ film.metaLine }}</div>
+            <p style="max-width:62ch;margin:14px 0 0;color:#F6F0E4;text-wrap:pretty">{{ film.synopsis }}</p>
+            <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+              <button onClick="{{ toggleWatch }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:{{ watchBtnBg }};border:1px solid #F2A93B;color:{{ watchBtnFg }};font-size:17px;font-weight:600">{{ watchBtnLabel }}</button>
+              <button onClick="{{ toggleAssistant }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:17px">Ask about this film</button>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
 
-    <footer class="page-footer">
-      <span>Approve these four and the build order runs MUST 1→6.</span>
-      <span class="footer-note">V4 · supersedes V3 approval sheet</span>
-    </footer>
+      <div style="max-width:1280px;margin:0 auto;padding:36px 24px 96px;display:flex;flex-direction:column;gap:40px">
 
-  </div>
-</main>
+        <section style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:26px">
+          <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end">
+            <div>
+              <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0">The Filmstrip Meter</h2>
+              <p style="margin:4px 0 0;font-size:15px;color:#A99DB8">Ten dimensions, re-weighted for who you're watching with.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span style="font-size:15px;color:#A99DB8">Rated for</span>
+              <sc-for list="{{ contexts }}" as="ct">
+                <button onClick="{{ ct.pick }}" style="min-height:44px;padding:0 12px;border-radius:4px;cursor:pointer;font-size:15px;font-weight:600;background:{{ ct.bg }};color:{{ ct.fg }};border:1px solid {{ ct.border }}">{{ ct.label }}</button>
+              </sc-for>
+            </div>
+          </div>
 
+          <div style="display:flex;gap:28px;align-items:flex-start;margin-top:24px;flex-wrap:wrap">
+            <div style="flex:0 1 160px">
+              <div style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:62px;line-height:1;color:#F2A93B">{{ shownScore }}</div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:8px">FORESEE / 10</div>
+              <div style="font-size:15px;color:#A99DB8;margin-top:10px">Unweighted {{ film.rawScore }}</div>
+              <sc-if value="{{ film.isEst }}">
+                <div style="margin-top:12px;padding:10px 12px;border-radius:4px;background:rgba(242,169,59,0.12);border:1px solid rgba(242,169,59,0.35);font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B;text-wrap:pretty">TMDB est. — {{ film.estNote }}</div>
+              </sc-if>
+            </div>
+            <div style="flex:1 1 420px;min-width:0">
+              <div style="background:#171024;border:1px solid rgba(246,240,228,0.10);border-radius:6px;padding:8px">
+                <div style="height:9px;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(246,240,228,0.20) 5px 11px,transparent 11px 17px);border-radius:2px"></div>
+                <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding:8px 0">
+                  <sc-for list="{{ strip }}" as="f">
+                    <div>
+                      <div title="{{ f.tip }}" style="position:relative;height:104px;background:#2E2044;border-radius:2px;overflow:hidden;display:flex;align-items:flex-end;cursor:default">
+                        <div style="width:100%;height:{{ f.h }}%;background:{{ f.color }};transition:height 320ms ease-out,background 320ms ease-out;transition-delay:{{ f.delay }}ms"></div>
+                      </div>
+                      <div style="font-size:13px;line-height:1.2;text-align:center;margin-top:8px;overflow-wrap:anywhere;text-wrap:pretty;color:{{ f.labelColor }};transition:color 320ms ease-out">{{ f.name }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;text-align:center;color:{{ f.weightColor }}">{{ f.weightLabel }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="height:9px;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(246,240,228,0.20) 5px 11px,transparent 11px 17px);border-radius:2px"></div>
+              </div>
+              <p style="margin:14px 0 0;font-size:17px">{{ film.strongest }}</p>
+              <p style="margin:6px 0 0;font-size:15px;color:#A99DB8">{{ ctxExplain }}</p>
+            </div>
+          </div>
+        </section>
+
+        <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
+          <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:22px">
+            <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 4px">Where to watch</h3>
+            <p style="margin:0 0 14px;font-size:13px;color:#A99DB8;font-family:'IBM Plex Mono',monospace">Seeded availability, India · as of Aug 2026</p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ film.where }}" as="w">
+                <div style="display:flex;align-items:center;gap:12px;min-height:44px;background:#171024;border:1px solid rgba(246,240,228,0.08);border-radius:4px;padding:8px 12px">
+                  <div style="flex:1">
+                    <div style="font-weight:600">{{ w.platform }}</div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:{{ w.typeColor }}">{{ w.typeLabel }}</div>
+                  </div>
+                  <button style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Watch</button>
+                </div>
+              </sc-for>
+              <sc-if value="{{ film.noWhere }}">
+                <p style="margin:0;color:#A99DB8">Streaming not checked for this title. Nothing guessed in its place.</p>
+              </sc-if>
+            </div>
+          </div>
+
+          <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:22px">
+            <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 4px">What people are saying</h3>
+            <p style="margin:0 0 14px;font-size:13px;color:#A99DB8;font-family:'IBM Plex Mono',monospace">{{ film.sentimentSource }}</p>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <sc-for list="{{ film.sentiment }}" as="s">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">
+                    <span>{{ s.source }}</span><span>{{ s.sampleLabel }}</span>
+                  </div>
+                  <div style="display:flex;height:10px;border-radius:2px;overflow:hidden;margin-top:6px">
+                    <div style="width:{{ s.pos }}%;background:#3FB3A6"></div>
+                    <div style="width:{{ s.mixed }}%;background:#F2A93B"></div>
+                    <div style="width:{{ s.neg }}%;background:#E0453B"></div>
+                  </div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:4px">{{ s.readout }}</div>
+                </div>
+              </sc-for>
+              <sc-if value="{{ film.noSentiment }}">
+                <p style="margin:0;color:#A99DB8">Nothing sampled for this film, so nothing shown. Its score is an estimate from the TMDB rating.</p>
+              </sc-if>
+              <div style="border-top:1px solid rgba(246,240,228,0.08);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{ film.quotes }}" as="qt">
+                  <div>
+                    <div style="font-size:17px">{{ qt.text }}</div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ qt.attrib }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:22px">
+            <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 14px">Box office</h3>
+            <sc-if value="{{ film.hasBox }}">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ film.boxRows }}" as="r">
+                  <div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(246,240,228,0.06);padding-bottom:6px">
+                    <span style="font-size:15px;color:#A99DB8">{{ r.label }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:17px">{{ r.value }}</span>
+                  </div>
+                </sc-for>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;padding:4px 8px;border-radius:4px;background:#3FB3A6;color:#171024">{{ film.verdict }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ film.multiple }}× budget</span>
+                </div>
+              </div>
+              <p style="margin:14px 0 0;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">Trade estimates compiled Aug 2026. Studios do not publish audited numbers for most Indian releases.</p>
+            </sc-if>
+            <sc-if value="{{ film.noBox }}">
+              <p style="margin:0;color:#A99DB8">No reliable box office figures in this seed for {{ film.title }}. Nothing estimated in their place.</p>
+            </sc-if>
+            <div style="border-top:1px solid rgba(246,240,228,0.08);margin-top:16px;padding-top:14px">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#A99DB8">Elsewhere</div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:17px;margin-top:6px">{{ film.external }}</div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0 0 4px">More like this</h2>
+          <p style="margin:0 0 16px;font-size:15px;color:#A99DB8">Closest on the ten dimensions, for {{ ctxLabel }}.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:16px">
+            <sc-for list="{{ similar }}" as="c">
+              <button class="dch-4" onClick="{{ c.open }}" style="text-align:left;background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;cursor:pointer;padding:0;overflow:hidden;transition:transform 160ms ease-out">
+                <div style="aspect-ratio:2/3;background:{{ c.art }};display:flex;align-items:flex-end;padding:12px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.1;letter-spacing:-0.02em;overflow-wrap:anywhere">{{ c.title }}</div>
+                <div style="padding:10px 12px 12px">
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ c.meta }}</div>
+                  <div style="font-size:13px;color:#A99DB8;margin-top:4px">{{ c.reason }}</div>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isBox }}">
+    <main style="max-width:1280px;margin:0 auto;padding:28px 24px 96px">
+      <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:46px;letter-spacing:-0.03em;margin:0 0 8px">Box office</h1>
+      <p style="margin:0 0 20px;background:#221733;border:1px solid rgba(246,240,228,0.08);border-left:3px solid #F2A93B;border-radius:4px;padding:14px 16px;font-size:15px">Box office figures are trade estimates compiled Aug 2026. Studios do not publish audited numbers for most Indian releases.</p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px">
+        <sc-for list="{{ boxToggles }}" as="t">
+          <button onClick="{{ t.pick }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:15px;font-weight:600;background:{{ t.bg }};color:{{ t.fg }};border:1px solid {{ t.border }}">{{ t.label }}</button>
+        </sc-for>
+      </div>
+
+      <p style="margin:0 0 22px;font-family:'IBM Plex Mono',monospace;font-size:15px;color:#A99DB8">{{ boxTotals }}</p>
+
+      <div style="display:flex;gap:20px;align-items:flex-end;justify-content:center;padding:8px 0 34px;flex-wrap:wrap">
+        <sc-for list="{{ podium }}" as="p">
+          <div style="width:200px;display:flex;flex-direction:column;align-items:center;gap:10px">
+            <div style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:30px;color:{{ p.color }}">{{ p.value }}</div>
+            <button onClick="{{ p.open }}" disabled="{{ p.noPage }}" style="width:130px;aspect-ratio:2/3;border-radius:8px;background:{{ p.art }};border:1px solid rgba(246,240,228,0.14);cursor:{{ p.cursor }};display:flex;align-items:flex-end;padding:10px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;line-height:1.1;color:#F6F0E4;text-align:left">{{ p.title }}</button>
+            <div style="width:100%;height:{{ p.barH }}px;background:{{ p.color }};border-radius:4px 4px 0 0;transition:height 600ms ease-out;transition-delay:{{ p.delay }}ms"></div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">#{{ p.rank }} · {{ p.industry }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-bottom:34px">
+        <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:20px">
+          <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 2px">Made the most of its money</h3>
+          <p style="margin:0 0 14px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">Worldwide gross against budget</p>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ boxRoi }}" as="r">
+              <div style="display:flex;gap:12px;align-items:baseline">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;color:#F2A93B;width:58px;flex:0 0 auto">{{ r.value }}</span>
+                <span style="flex:1;min-width:0">
+                  <span style="display:block;font-weight:600">{{ r.title }}</span>
+                  <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ r.note }}</span>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:20px">
+          <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 2px">Travelled furthest</h3>
+          <p style="margin:0 0 14px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">Share of gross earned outside India</p>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ boxOverseas }}" as="r">
+              <div style="display:flex;gap:12px;align-items:baseline">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;color:#3FB3A6;width:58px;flex:0 0 auto">{{ r.value }}</span>
+                <span style="flex:1;min-width:0">
+                  <span style="display:block;font-weight:600">{{ r.title }}</span>
+                  <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ r.note }}</span>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:#221733;border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:20px">
+          <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:0 0 2px">Where the money came from</h3>
+          <p style="margin:0 0 14px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">Worldwide gross by industry, this table only</p>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ boxSplit }}" as="s">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:15px">
+                  <span>{{ s.label }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;color:#A99DB8">{{ s.value }}</span>
+                </div>
+                <div style="height:10px;border-radius:2px;background:#171024;margin-top:6px;overflow:hidden">
+                  <div style="height:100%;width:{{ s.pct }}%;background:{{ s.color }};transition:width 600ms ease-out"></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:14px;padding:0 0 8px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#A99DB8;border-bottom:1px solid rgba(246,240,228,0.10)">
+        <span style="width:26px">#</span><span style="flex:1;min-width:160px">Film</span><span style="width:150px">Selected window</span><span style="width:110px">Budget</span><span style="width:80px">Multiple</span><span style="width:120px">Verdict</span>
+      </div>
+      <div style="display:flex;flex-direction:column">
+        <sc-for list="{{ boxChart }}" as="r">
+          <button onClick="{{ r.open }}" disabled="{{ r.noPage }}" style="display:flex;align-items:center;gap:14px;background:none;border:none;border-bottom:1px solid rgba(246,240,228,0.06);cursor:{{ r.cursor }};padding:10px 0;text-align:left;min-height:52px;color:#F6F0E4">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;width:26px">{{ r.rank }}</span>
+            <span style="flex:1;min-width:160px">
+              <span style="display:block;font-weight:600;font-size:17px">{{ r.title }}</span>
+              <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ r.sub }} · {{ r.overseas }} {{ r.tag }}</span>
+            </span>
+            <span style="width:150px;flex:0 0 auto">
+              <span style="display:block;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:15px">{{ r.value }}</span>
+              <span style="display:block;height:8px;border-radius:2px;background:#3FB3A6;width:{{ r.pct }}%;margin-top:5px;transition:width 600ms ease-out"></span>
+            </span>
+            <span style="width:110px;flex:0 0 auto;font-family:'IBM Plex Mono',monospace;font-size:15px;color:#A99DB8">{{ r.budget }}</span>
+            <span style="width:80px;flex:0 0 auto;font-family:'IBM Plex Mono',monospace;font-size:15px;color:#F2A93B">{{ r.multiple }}</span>
+            <span style="width:120px;flex:0 0 auto;font-size:15px;font-weight:600;color:{{ r.verdictColor }}">{{ r.verdict }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isBuzz }}">
+    <main style="max-width:1280px;margin:0 auto;padding:28px 24px 96px">
+      <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:46px;letter-spacing:-0.03em;margin:0 0 8px">Talk in the Town</h1>
+      <p style="margin:0 0 20px;max-width:76ch;color:#A99DB8">Ranked by discussion volume across YouTube, Reddit and X. Every figure below is a seeded sample from Aug 2026 — nothing here is live.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">
+        <sc-for list="{{ buzzFilters }}" as="b">
+          <button onClick="{{ b.pick }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:15px;font-weight:600;background:{{ b.bg }};color:{{ b.fg }};border:1px solid {{ b.border }}">{{ b.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#A99DB8">Sort by</span>
+        <sc-for list="{{ buzzSorts }}" as="s">
+          <button onClick="{{ s.pick }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;font-size:15px;font-weight:600;background:{{ s.bg }};color:{{ s.fg }};border:1px solid {{ s.border }}">{{ s.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column">
+        <div style="display:flex;gap:14px;padding:0 0 8px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#A99DB8;border-bottom:1px solid rgba(246,240,228,0.10)">
+          <span style="width:30px">#</span><span style="flex:1;min-width:120px">Film</span><span style="width:110px">Mentions</span><span style="width:180px">Sentiment</span><span style="width:80px">WoW</span>
+        </div>
+        <sc-for list="{{ buzzRows }}" as="r">
+          <button onClick="{{ r.open }}" style="display:flex;gap:14px;align-items:center;min-height:52px;background:none;border:none;border-bottom:1px solid rgba(246,240,228,0.06);cursor:pointer;text-align:left;color:#F6F0E4;padding:6px 0">
+            <span style="width:30px;font-family:'IBM Plex Mono',monospace;font-size:15px;color:#A99DB8">{{ r.rank }}</span>
+            <span style="flex:1;min-width:120px;font-weight:600">{{ r.title }}</span>
+            <span style="width:110px;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:15px">{{ r.mentions }}</span>
+            <span style="width:180px;display:flex;height:10px;border-radius:2px;overflow:hidden">
+              <span style="width:{{ r.pos }}%;background:#3FB3A6"></span><span style="width:{{ r.mixed }}%;background:#F2A93B"></span><span style="width:{{ r.neg }}%;background:#E0453B"></span>
+            </span>
+            <span style="width:80px;font-family:'IBM Plex Mono',monospace;font-size:15px;color:{{ r.wowColor }}">{{ r.wow }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ buzzMore }}">
+        <button onClick="{{ buzzShowMore }}" style="margin-top:20px;min-height:44px;padding:0 18px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:17px;font-weight:600">{{ buzzMoreLabel }}</button>
+      </sc-if>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ assistantOpen }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end">
+      <button onClick="{{ toggleAssistant }}" aria-label="Close assistant" style="flex:1;background:rgba(23,16,36,0.72);border:none;cursor:pointer"></button>
+      <div style="width:420px;max-width:92vw;background:#221733;border-left:1px solid rgba(246,240,228,0.1);display:flex;flex-direction:column">
+        <div style="padding:18px 20px;border-bottom:1px solid rgba(246,240,228,0.08);display:flex;align-items:center;gap:12px">
+          <div style="flex:1">
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px">Ask Foresee</div>
+            <div style="font-size:13px;color:#A99DB8;font-family:'IBM Plex Mono',monospace">{{ assistantMode }}</div>
+          </div>
+          <button onClick="{{ toggleAssistant }}" style="min-width:44px;min-height:44px;border-radius:4px;background:none;border:1px solid rgba(246,240,228,0.16);color:#F6F0E4;cursor:pointer;font-size:17px">✕</button>
+        </div>
+
+        <sc-if value="{{ showKeyPanel }}">
+          <div style="padding:20px;border-bottom:1px solid rgba(246,240,228,0.08)">
+            <p style="margin:0 0 12px;font-size:15px">Your key stays in this browser tab and is cleared when the tab closes. It is never written to disk, a URL, or a log.</p>
+            <input type="password" value="{{ keyDraft }}" onChange="{{ setKeyDraft }}" placeholder="sk-ant-…" aria-label="Anthropic API key" style="width:100%;min-height:44px;padding:0 12px;border-radius:4px;background:#171024;border:1px solid rgba(246,240,228,0.16);color:#F6F0E4;font-family:'IBM Plex Mono',monospace;font-size:15px">
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+              <button onClick="{{ saveKey }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-weight:600;font-size:15px">Save key</button>
+              <button onClick="{{ skipKey }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Try without a key</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+          <sc-for list="{{ chat }}" as="m">
+            <div style="align-self:{{ m.align }};max-width:88%;background:{{ m.bg }};border:1px solid rgba(246,240,228,0.08);border-radius:12px;padding:12px 14px">
+              <div style="font-size:17px;text-wrap:pretty">{{ m.text }}</div>
+              <sc-if value="{{ m.hasCards }}">
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+                  <sc-for list="{{ m.cards }}" as="c">
+                    <button onClick="{{ c.open }}" style="display:flex;gap:10px;align-items:center;background:#171024;border:1px solid rgba(246,240,228,0.1);border-radius:8px;cursor:pointer;padding:8px;text-align:left;min-height:44px">
+                      <span style="width:34px;height:50px;border-radius:4px;background:{{ c.art }};flex:0 0 auto"></span>
+                      <span style="flex:1;min-width:0">
+                        <span style="display:block;color:#F6F0E4;font-weight:600;font-size:15px">{{ c.title }}</span>
+                        <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8">{{ c.meta }}</span>
+                      </span>
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#F2A93B">{{ c.score }}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ m.isOffline }}">
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;margin-top:10px">Answered without AI — matched on your keywords.</div>
+              </sc-if>
+            </div>
+          </sc-for>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ starters }}" as="s">
+              <button onClick="{{ s.send }}" style="min-height:44px;padding:0 12px;border-radius:4px;cursor:pointer;background:#2E2044;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:15px;text-align:left">{{ s.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="padding:14px 20px 18px;border-top:1px solid rgba(246,240,228,0.08);display:flex;gap:8px">
+          <input value="{{ draft }}" onChange="{{ setDraft }}" onKeyDown="{{ onDraftKey }}" placeholder="Tell me your situation…" aria-label="Message" style="flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:4px;background:#171024;border:1px solid rgba(246,240,228,0.16);color:#F6F0E4;font-size:17px">
+          <button onClick="{{ micChat }}" aria-label="Speak your message" style="min-width:44px;min-height:44px;border-radius:4px;cursor:pointer;background:{{ micChatBg }};border:1px solid rgba(246,240,228,0.16);color:{{ micChatFg }};display:flex;align-items:center;justify-content:center;flex:0 0 auto"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="6" y="1.6" width="6" height="9.4" rx="3" stroke="currentColor" stroke-width="1.6"></rect><path d="M3.6 8.6a5.4 5.4 0 0 0 10.8 0M9 14.2v2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+          <button onClick="{{ send }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;background:#F2A93B;border:none;color:#171024;font-weight:600;font-size:15px">Send</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showShelf }}">
+  <section style="max-width:1280px;margin:0 auto 20px;padding:0 24px">
+    <div style="background:linear-gradient(140deg,rgba(74,20,58,0.55) 0%,#221733 58%);border:1px solid rgba(224,69,59,0.28);border-radius:16px;padding:28px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap">
+        <div>
+          <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.02em;margin:0">Recommend your top 3 movies to others</h2>
+          <p style="margin:4px 0 0;font-size:15px;color:#A99DB8;max-width:74ch">Three slots, one line each on why. Filled cards go up on this page as a signed shelf — the closest thing here to a friend telling you what to watch.</p>
+        </div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B">{{ recStatus }}</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:22px">
+        <sc-for list="{{ recSlots }}" as="s">
+          <div style="background:#171024;border:1px dashed {{ s.border }};border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="width:30px;height:30px;border-radius:999px;background:{{ s.badgeBg }};color:{{ s.badgeFg }};font-family:'IBM Plex Mono',monospace;font-size:15px;display:flex;align-items:center;justify-content:center;flex:0 0 auto">{{ s.n }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#A99DB8">{{ s.rank }}</span>
+            </div>
+            <input value="{{ s.title }}" onChange="{{ s.setTitle }}" placeholder="{{ s.titleHint }}" aria-label="{{ s.titleAria }}" style="min-height:44px;padding:0 12px;border-radius:4px;background:#221733;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:17px">
+            <input value="{{ s.why }}" onChange="{{ s.setWhy }}" placeholder="One line on why" aria-label="{{ s.whyAria }}" style="min-height:44px;padding:0 12px;border-radius:4px;background:#221733;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:15px">
+            <sc-if value="{{ s.hasMatch }}">
+              <button onClick="{{ s.openMatch }}" style="min-height:44px;display:flex;align-items:center;gap:10px;background:none;border:none;cursor:pointer;padding:0;text-align:left">
+                <span style="width:34px;height:50px;border-radius:4px;background:{{ s.matchArt }};flex:0 0 auto"></span>
+                <span style="font-size:15px;color:#F2A93B">{{ s.matchLabel }}</span>
+              </button>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px">
+        <input value="{{ recName }}" onChange="{{ setRecName }}" placeholder="Sign it — your name or handle" aria-label="Your name or handle" style="min-height:44px;padding:0 12px;border-radius:4px;background:#221733;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:15px;flex:1;min-width:200px;max-width:280px">
+        <button onClick="{{ recPost }}" style="min-height:44px;padding:0 18px;border-radius:4px;cursor:{{ recCursor }};background:{{ recBtnBg }};border:none;color:#171024;font-size:17px;font-weight:600;opacity:{{ recBtnOpacity }}">Put it on the shelf</button>
+        <button onClick="{{ recShare }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:{{ recShareCursor }};background:none;border:1px solid rgba(242,169,59,0.55);color:#F2A93B;font-size:15px;font-weight:600">Share my top 3</button>
+        <button onClick="{{ recCopyLink }}" style="min-height:44px;padding:0 16px;border-radius:4px;cursor:{{ recShareCursor }};background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:15px">Copy link</button>
+        <span style="font-size:13px;color:#A99DB8;font-family:'IBM Plex Mono',monospace">{{ recHint }}</span>
+        <span style="font-size:13px;color:#F2A93B;font-family:'IBM Plex Mono',monospace">{{ shareNote }}</span>
+      </div>
+      <sc-if value="{{ hasShareFallback }}">
+        <input value="{{ shareFallback }}" onFocus="{{ selectShareLink }}" onClick="{{ selectShareLink }}" readOnly="{{ true }}" aria-label="Share text, select to copy" style="width:100%;max-width:560px;margin-top:12px;min-height:44px;padding:0 12px;border-radius:4px;background:#221733;border:1px solid rgba(246,240,228,0.12);color:#F6F0E4;font-size:14px;font-family:'IBM Plex Mono',monospace">
+      </sc-if>
+
+      <sc-if value="{{ hasShelf }}">
+        <div style="margin-top:28px;border-top:1px solid rgba(246,240,228,0.08);padding-top:22px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#A99DB8;margin-bottom:14px">The shelf</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ shelf }}" as="p">
+              <div style="background:#171024;border:1px solid rgba(246,240,228,0.08);border-radius:14px;padding:18px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap">
+                  <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px">{{ p.name }}</div>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <button onClick="{{ p.share }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(242,169,59,0.55);color:#F2A93B;font-size:14px;font-weight:600">Share</button>
+                    <button onClick="{{ p.copy }}" style="min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer;background:none;border:1px solid rgba(246,240,228,0.2);color:#F6F0E4;font-size:14px">Copy link</button>
+                    <button onClick="{{ p.remove }}" style="min-height:36px;padding:0 10px;background:none;border:none;cursor:pointer;color:#A99DB8;font-size:13px;text-decoration:underline">Remove</button>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px">
+                  <sc-for list="{{ p.picks }}" as="k">
+                    <div style="display:flex;gap:12px">
+                      <span style="width:44px;height:66px;border-radius:4px;background:{{ k.art }};flex:0 0 auto"></span>
+                      <span style="min-width:0">
+                        <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F2A93B">{{ k.rank }}</span>
+                        <span style="display:block;font-weight:600;font-size:17px;color:#F6F0E4;overflow-wrap:anywhere">{{ k.title }}</span>
+                        <span style="display:block;font-size:13px;color:#A99DB8;text-wrap:pretty">{{ k.why }}</span>
+                      </span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{ fabVisible }}">
+    <button class="dch-5" onClick="{{ toggleAssistant }}" aria-label="Ask 4C — chat assistant" style="position:fixed;bottom:24px;right:26px;z-index:50;background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;transition:transform 160ms ease">
+      <span style="width:64px;height:64px;border-radius:999px;background:#F2A93B;box-shadow:0 12px 30px rgba(23,16,36,0.55);display:flex;align-items:center;justify-content:center">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M5 12.5C5 9.46 7.46 7 10.5 7h11C24.54 7 27 9.46 27 12.5v6c0 3.04-2.46 5.5-5.5 5.5H14l-6 4.2V23.4A5.5 5.5 0 0 1 5 18.5v-6Z" fill="#171024"></path>
+        <circle cx="11.6" cy="15.5" r="1.9" fill="#F2A93B"></circle>
+        <circle cx="16" cy="15.5" r="1.9" fill="#F2A93B"></circle>
+        <circle cx="20.4" cy="15.5" r="1.9" fill="#F2A93B"></circle>
+        <path d="M13 4.6h6" stroke="#171024" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      </span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.06em;color:#F2A93B;background:rgba(23,16,36,0.82);padding:3px 8px;border-radius:4px">Ask Foresee</span>
+    </button>
+  </sc-if>
+
+  <footer style="border-top:1px solid rgba(224,69,59,0.28);background:linear-gradient(180deg,rgba(45,17,48,0.9) 0%,rgba(74,20,58,0.9) 100%);padding:22px 24px 40px">
+    <div style="max-width:1280px;margin:0 auto;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#A99DB8;display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between">
+      <span>{{ catalogueNote }}</span>
+      <span>{{ artNote }}</span>
+    </div>
+  </footer>
+</div>
+</template>
+
+<script src="js/config.js"></script>
+<script src="js/dc-lite.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
